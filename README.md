@@ -12,6 +12,7 @@ Abra o projeto em um servidor HTTPS, como GitHub Pages ou Netlify. O NEXUS usa C
 - Busca, abas, explorador de arquivos e salvamento automático local.
 - Pré-visualização isolada de HTML, CSS e JavaScript.
 - Execução de Python no navegador com Pyodide e painel próprio para a saída e erros.
+- Diagnóstico de erros de execução em Python e JavaScript, com explicações, sugestões de correção e atalho para a linha quando disponível.
 - Animação de fragmentos de caracteres digitais em queda, com respeito à preferência por movimento reduzido.
 - Terminal interno limitado e simulado; não executa comandos do sistema operacional.
 - Exportação do projeto em JSON e download do arquivo atual.
