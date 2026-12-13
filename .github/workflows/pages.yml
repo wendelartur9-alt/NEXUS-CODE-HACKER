@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Baixar arquivos do repositório
         uses: actions/checkout@v4
+      - name: Validar códigos, linguagens e recursos
+        run: node scripts/validate.mjs
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Preparar site
