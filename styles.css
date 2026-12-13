@@ -207,3 +207,31 @@ body:after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opac
 @keyframes nexus-fragments{0%{background-position:0 0;opacity:.1}50%{opacity:.27}100%{background-position:170px 230px;opacity:.1}}
 @media(max-width:760px){.language-quickbar{padding:7px 9px;gap:5px}.language-quickbar button{padding:6px 9px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
+
+
+/* NEXUS workspace and Python runner refinement */
+.main-panel{min-height:0}
+.editor-area{min-height:0;min-width:0}
+.preview-panel{min-height:0;flex:1;gap:12px;overflow:auto}
+.preview-panel iframe{min-height:360px;flex:1}
+.preview-head{flex-shrink:0}
+.python-runner{display:flex;flex-direction:column;gap:12px;min-height:340px;flex:1}
+.python-runner[hidden]{display:none!important}
+.python-runner-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid #30443a;border-radius:12px;background:linear-gradient(120deg,#14251d,#111b29)}
+.python-runner-head>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.python-runner-head strong{font:700 11px var(--mono);letter-spacing:1.4px;color:#b6ff45}
+.python-runner-head span{font:11px var(--mono);color:#8fa19a}
+.python-runner-head button:disabled{opacity:.55;cursor:wait}
+.python-output-label{font:10px var(--mono);letter-spacing:1.3px;color:#94a4b5}
+.python-output{flex:1;min-height:190px;max-height:48vh;overflow:auto;margin:0;padding:18px;border:1px solid #26394a;border-radius:10px;background:#050a09;color:#c9e8ce;font:13px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.python-note{margin:0;color:#8493a5;font:10px/1.6 var(--sans)}
+@media(max-width:760px){
+ .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:8px;gap:8px}
+ .main-panel{min-height:calc(100vh - 150px)}
+ .editor-area{min-height:52vh}
+ .language-quickbar{overflow-x:auto;justify-content:flex-start}
+ .python-runner-head{align-items:flex-start;flex-direction:column}
+ .python-runner-head .btn{width:100%}
+ .preview-panel{padding:12px;min-height:50vh}
+ .preview-panel iframe{min-height:45vh}
+}
