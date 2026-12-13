@@ -20,15 +20,17 @@ self.addEventListener('fetch',event=>{
  if(url.origin!==self.location.origin)return;
  event.respondWith((async()=>{
   const cached=await caches.match(request);
-  if(cached)return cached;
   try{
    const response=await fetch(request);
    if(response.ok){
-    const cache=await caches.open(CACHE);
-    cache.put(request,response.clone()).catch(()=>{});
+    try{
+     const cache=await caches.open(CACHE);
+     await cache.put(request,response.clone());
+    }catch(cacheError){}
    }
    return response;
-  }catch(error){
+  }catch(networkError){
+   if(cached)return cached;
    if(request.mode==='navigate'){
     const fallback=await caches.match('./index.html');
     if(fallback)return fallback;
