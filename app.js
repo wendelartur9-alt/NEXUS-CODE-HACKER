@@ -31,7 +31,15 @@ function runPreview(){const html=state.files['index.html']||'<h2>Crie um index.h
 $('#runBtn').onclick=()=>{showPanel('preview');};
 $('#refreshPreview').onclick=runPreview;
 $('#newFileBtn').onclick=()=>{$('#newFileName').value='';$('#newFileDialog').showModal();$('#newFileName').focus();};
-$('#newFileForm').onsubmit=e=>{e.preventDefault();const name=$('#newFileName').value.trim();if(!name||state.files[name])return;state.files[name]='';state.open.push(name);state.active=name;$('#newFileDialog').close();loadEditor();persist();};
+$('#newFileForm').onsubmit=e=>{e.preventDefault();const name=$('#newFileName').value.trim();if(!name||state.files[name])return;state.files[name]='';state.open.push(name);state.active=name;$('#newFileDialog').close();
+function findMatches(){const term=$('#findInput').value;if(!term){$('#findCount').textContent='0 resultados';return [];}const text=editor.value.toLowerCase(),needle=term.toLowerCase(),matches=[];let from=0;while((from=text.indexOf(needle,from))!==-1){matches.push(from);from+=needle.length;}$('#findCount').textContent=matches.length+' resultado(s)';return matches;}
+function selectMatch(direction){const matches=findMatches();if(!matches.length)return;let index=matches.findIndex(pos=>pos>=editor.selectionStart);if(direction<0){index=matches.findIndex(pos=>pos>=editor.selectionStart)-1;if(index<0)index=matches.length-1;}else if(index<0)index=0;const pos=matches[index];editor.focus();editor.setSelectionRange(pos,pos+$('#findInput').value.length);}
+$('#findBtn').onclick=()=>{$('#findPanel').hidden=false;$('#findInput').focus();$('#findInput').select();};
+$('#findInput').addEventListener('input',()=>selectMatch(1));
+$('#findNext').onclick=()=>selectMatch(1);
+$('#findPrev').onclick=()=>selectMatch(-1);
+$('#findClose').onclick=()=>{$('#findPanel').hidden=true;editor.focus();};
+\nloadEditor();persist();};
 $('#formatBtn').onclick=()=>{const type=ext(state.active);if(!['json','html','css','js','ts'].includes(type)){alert('A formatação está disponível para HTML, CSS, JavaScript, TypeScript e JSON.');return;}try{if(type==='json')editor.value=JSON.stringify(JSON.parse(editor.value),null,2);else editor.value=editor.value.replace(/>\s*</g,'>\n<').replace(/;\s*/g,';\n').replace(/\n{3,}/g,'\n\n');state.files[state.active]=editor.value;updateLines();persist();}catch(e){alert('Não foi possível formatar: verifique a sintaxe do arquivo.');}};
 $('#downloadBtn').onclick=()=>{const blob=new Blob([editor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=state.active;a.click();URL.revokeObjectURL(url);};
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({name:'MEU-PROJETO',files:state.files},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexus-projeto.json';a.click();URL.revokeObjectURL(url);};
