@@ -1,1 +1,19 @@
-{"name":"NEXUS CODE HACKER","short_name":"NEXUS","description":"Ambiente de desenvolvimento web local.","start_url":"./","scope":"./","display":"standalone","background_color":"#080b0a","theme_color":"#080b0a","lang":"pt-BR","icons":[{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "NEXUS CODE HACKER",
+  "short_name": "NEXUS",
+  "description": "Ambiente de desenvolvimento futurista no navegador.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050907",
+  "theme_color": "#050907",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
