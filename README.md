@@ -1,5 +1,8 @@
 # NEXUS CODE HACKER
 
+**Versão 1.0.0 — primeira versão finalizada.**
+
+
 Ambiente de desenvolvimento no navegador com interface futurista, tema escuro e detalhes verde-neon.
 
 ## Começar
@@ -28,6 +31,10 @@ A formatação automática está limitada a JSON para evitar alterações perigo
 Antes de cada publicação no GitHub Pages, o fluxo executa `node scripts/validate.mjs`. Essa verificação confere a sintaxe JavaScript, o manifesto PWA, IDs e seletores do HTML, arquivos do cache offline, equilíbrio das chaves CSS, realce de sintaxe e atalhos de comentários nas linguagens compatíveis.
 
 Para executar a mesma verificação localmente, use `node scripts/validate.mjs` na pasta do projeto. O teste não substitui a conferência visual e funcional em navegadores reais.
+
+## Estado do projeto
+
+A versão 1.0.0 está finalizada. A validação automatizada é executada antes das publicações, e a revisão funcional final foi conferida pelo usuário no navegador. Melhorias futuras devem ser tratadas como novas versões, sem alterar esta versão estável sem necessidade.
 
 ## Privacidade
 Os arquivos do projeto são guardados no armazenamento local do navegador. CodeMirror e Pyodide são carregados de CDNs externos, e as fontes visuais podem vir do Google Fonts; o NEXUS não envia automaticamente os arquivos do projeto para esses serviços.
