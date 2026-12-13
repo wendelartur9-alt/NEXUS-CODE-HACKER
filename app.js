@@ -1,7 +1,6 @@
-import { createCodeEditor } from './editor-engine.js';
 const $=s=>document.querySelector(s);
 const state={files:{'index.html':'<!doctype html>\n<html lang="pt-BR">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Meu projeto</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Olá, NEXUS!</h1>\n  <p>Seu próximo projeto começa aqui.</p>\n  <script src="script.js"><\\/script>\n</body>\n</html>','style.css':'body {\n  font-family: Arial, sans-serif;\n  padding: 40px;\n  background: #f4f7f5;\n  color: #18251d;\n}\nh1 { color: #397b25; }','script.js':'console.log("NEXUS CODE HACKER pronto!");'},active:'index.html',open:['index.html','style.css','script.js'],panel:'editor'};
-const editor=await createCodeEditor($('#codeEditor'),$('#codeEditorMount'));
+const editor=$('#codeEditor');
 
 const highlightLayer=$('#highlightLayer');
 const keywordSets={
@@ -53,6 +52,7 @@ function renderTabs(){const bar=$('#tabbar');bar.innerHTML='';state.open.forEach
 function updateLines(){const n=editor.value.split('\n').length;$('#lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');if(!editor.isCodeMirror)updateHighlight();}
 function loadEditor(){editor.setLanguage?.(state.active);editor.value=state.files[state.active]??'';$('#currentPath').textContent=state.active;$('#languageLabel').textContent=language(state.active);$('#fileInfo').textContent=language(state.active)+' · UTF-8';updateLines();renderFiles();renderTabs();}
 function openFile(name){if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();}
+$('#languageSelect').addEventListener('change',e=>{const type=e.target.value;if(!type)return;const names={html:'index.html',css:'style.css',js:'script.js',ts:'app.ts',py:'main.py',json:'data.json',md:'README.md'};const name=names[type];if(!state.files[name])state.files[name]='';openFile(name);e.target.value='';});
 editor.addEventListener('input',()=>{state.files[state.active]=editor.value;updateLines();persist();if(completionItems.length)closeCompletions();});
 editor.addEventListener('scroll',()=>{$('#lineNumbers').scrollTop=editor.scrollTop;updateHighlight();});
 function insertAtCursor(value){const start=editor.selectionStart,end=editor.selectionEnd;editor.setRangeText(value,start,end,'end');editor.dispatchEvent(new Event('input'));}
