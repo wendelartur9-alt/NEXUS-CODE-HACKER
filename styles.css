@@ -44,4 +44,4 @@
 .codemirror-mount .cm-line{padding:0}
 .codemirror-mount[hidden]{display:none!important}
 .editor-area:has(.codemirror-mount:not([hidden])) #lineNumbers,.editor-area:has(.codemirror-mount:not([hidden])) #highlightLayer,.editor-area:has(.codemirror-mount:not([hidden])) #codeEditor{display:none!important}
-@media(max-width:760px){.codemirror-mount{left:0;inset-top:43px}.codemirror-mount .cm-editor{font-size:12px}}
+@media(max-width:760px){.codemirror-mount{left:0;top:15px}.codemirror-mount .cm-editor{font-size:12px}}
