@@ -27,3 +27,21 @@
 .completion-item.selected,.completion-item:hover{background:#1a2b1d;color:var(--green)}
 .completion-item.selected small{color:#a7c58f}
 @media(max-width:760px){.autocomplete-panel{left:49px;width:min(280px,calc(100% - 60px));top:43px}}
+
+
+/* CodeMirror 6 professional editor */
+.codemirror-mount{position:absolute;z-index:3;inset:15px 0 0 52px;overflow:hidden;background:transparent}
+.codemirror-mount .cm-editor{height:100%;background:transparent;color:#d5e3d9;font:13px/1.75 Consolas,"SFMono-Regular",monospace}
+.codemirror-mount .cm-scroller{overflow:auto;font-family:Consolas,"SFMono-Regular",monospace}
+.codemirror-mount .cm-content{padding:0 22px 24px 8px;caret-color:var(--green)}
+.codemirror-mount .cm-cursor,.codemirror-mount .cm-dropCursor{border-left-color:var(--green)}
+.codemirror-mount .cm-selectionBackground,.codemirror-mount.cm-focused .cm-selectionBackground{background:#49672e88!important}
+.codemirror-mount .cm-gutters{background:#090d0b;border:0;color:#526158}
+.codemirror-mount .cm-activeLineGutter{color:var(--green);background:#142018}
+.codemirror-mount .cm-activeLine{background:#ffffff06}
+.codemirror-mount .cm-tooltip{background:#0c1410;border:1px solid #35513a;color:#d5e3d9}
+.codemirror-mount .cm-tooltip-autocomplete ul li[aria-selected]{background:#1a2b1d;color:var(--green)}
+.codemirror-mount .cm-line{padding:0}
+.codemirror-mount[hidden]{display:none!important}
+.editor-area:has(.codemirror-mount:not([hidden])) #lineNumbers,.editor-area:has(.codemirror-mount:not([hidden])) #highlightLayer,.editor-area:has(.codemirror-mount:not([hidden])) #codeEditor{display:none!important}
+@media(max-width:760px){.codemirror-mount{left:0;inset-top:43px}.codemirror-mount .cm-editor{font-size:12px}}
