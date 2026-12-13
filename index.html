@@ -49,6 +49,7 @@
         <div class="editor-area" id="editorPanel">
           <div class="line-numbers" id="lineNumbers">1</div>
           <pre id="highlightLayer" class="highlight-layer" aria-hidden="true"></pre>
+          <div id="codeEditorMount" class="codemirror-mount" aria-label="Editor profissional" hidden></div>
           <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código" placeholder="Comece a escrever seu código..."></textarea>
           <div id="autocompletePanel" class="autocomplete-panel" role="listbox" aria-label="Sugestões de código" hidden></div>
         </div>
@@ -73,6 +74,6 @@
       <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancelar</button><button class="btn btn-primary" id="createFileConfirm" value="default">Criar arquivo</button></div>
     </form>
   </dialog>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
