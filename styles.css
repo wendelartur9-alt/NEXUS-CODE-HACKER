@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Editor surface */
 .main-panel{
  min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden;
- background:rgba(5,11,8,.58);
+ background:rgba(5,11,8,.40);
 }
 .tabbar{
  height:46px;flex:0 0 46px;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;
@@ -161,7 +161,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Editor canvas and fallback */
 .editor-area{
  position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);
- flex:1;min-height:0;overflow:hidden;background:rgba(5,12,8,.68);
+ flex:1;min-height:0;overflow:hidden;background:rgba(5,12,8,.48);
 }
 .line-numbers{
  grid-column:1;padding:18px 13px 20px 0;overflow:hidden;text-align:right;user-select:none;
@@ -211,7 +211,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Preview, Python and terminal */
 .preview-panel,.terminal-panel{
  flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:17px;
- background:rgba(5,12,8,.96);overflow:auto;
+ background:rgba(5,12,8,.78);overflow:auto;
 }
 .preview-head,.terminal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;color:#c5d9ca;font:10px var(--mono);letter-spacing:1.2px}
 .preview-panel iframe{width:100%;min-height:300px;flex:1;border:1px solid #315239;border-radius:8px;background:white;box-shadow:0 12px 34px #0005}
