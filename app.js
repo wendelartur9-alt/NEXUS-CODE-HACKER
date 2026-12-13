@@ -161,8 +161,8 @@ function persist(){
 }
 async function restoreProject(){let local=null;try{local=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch(e){}if(!local){try{const legacy=JSON.parse(localStorage.getItem('nexus-project-v1')||'null');if(legacy)local={files:legacy};}catch(e){}}let backup=null;try{backup=await readBackup();}catch(e){}const saved=(backup&&(!local||Number(backup.updatedAt||0)>Number(local.updatedAt||0)))?backup:local;applySnapshot(saved);}
 function ext(name){return (name.split('.').pop()||'').toLowerCase()}
-function language(name){return ({html:'HTML',css:'CSS',js:'JAVASCRIPT',ts:'TYPESCRIPT',py:'PYTHON',json:'JSON',md:'MARKDOWN'})[ext(name)]||'TEXTO'}
-function icon(name){return ({html:'◇',css:'▧',js:'◈',ts:'◈',py:'◆',json:'{}',md:'▤'})[ext(name)]||'•'}
+function language(name){return ({html:'HTML',htm:'HTML',css:'CSS',js:'JAVASCRIPT',jsx:'JAVASCRIPT',mjs:'JAVASCRIPT',ts:'TYPESCRIPT',tsx:'TYPESCRIPT',py:'PYTHON',json:'JSON',md:'MARKDOWN',markdown:'MARKDOWN'})[ext(name)]||'TEXTO'}
+function icon(name){return ({html:'◇',htm:'◇',css:'▧',js:'◈',jsx:'◈',mjs:'◈',ts:'◈',tsx:'◈',py:'◆',json:'{}',md:'▤',markdown:'▤'})[ext(name)]||'•'}
 function renderFiles(){const list=$('#fileList');list.innerHTML='';Object.keys(state.files).sort().forEach(name=>{const b=document.createElement('button');b.className='file-item'+(name===state.active?' active':'');b.innerHTML='<span class="file-icon">'+icon(name)+'</span><span></span>';b.querySelector('span:last-child').textContent=name;b.onclick=()=>openFile(name);list.append(b);});}
 function closeTab(name){
  if(state.open.length<=1)return;
@@ -230,7 +230,7 @@ function duplicateCurrentLine(){
 }
 function toggleLineComment(){
  const kind=ext(state.active);
- const linePrefix=kind==='py'?'# ':['js','ts'].includes(kind)?'// ':null;
+ const linePrefix=kind==='py'?'# ':['js','jsx','mjs','ts','tsx'].includes(kind)?'// ':null;
  const blockPair=kind==='css'?['/* ',' */']:['html','md'].includes(kind)?['<!-- ',' -->']:null;
  if(!linePrefix&&!blockPair)return;
  const start=editor.selectionStart,end=editor.selectionEnd,value=editor.value;
@@ -319,7 +319,7 @@ editor.addEventListener('keydown',e=>{
   if(e.key==='Tab'){e.preventDefault();if(editor.selectionStart!==editor.selectionEnd&&editor.value.slice(editor.selectionStart,editor.selectionEnd).includes('\n'))indentSelection();else insertAtCursor('  ');}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();persist();}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('#findPanel').hidden=false;$('#findInput').focus();$('#findInput').select();}
-  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();showPanel('preview');}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();showPanel('preview');if(ext(state.active)==='py')runPython();}
   if(e.key==='Escape'&&!$('#findPanel').hidden){$('#findPanel').hidden=true;editor.focus();}
   const pairs={'(':')','[':']','{':'}',"'":"'","\"":'"','`':'`'};
   if(pairs[e.key]&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&editor.selectionStart===editor.selectionEnd){e.preventDefault();const close=pairs[e.key];insertAtCursor(e.key+close);editor.selectionStart=editor.selectionEnd-1;}
@@ -391,6 +391,7 @@ function parsePythonDiagnostic(error,file){
  const type=error?.name||((message.match(/([A-Za-z]+Error):/)||[])[1])||'Erro de execução';
  addDiagnostic({type,file,line,message:message.split('\n').slice(-5).join('\n')});
 }
+$('#previewFrame').addEventListener('load',()=>{if(!diagnostics.length)$('#diagnosticSummary').textContent='Pré-visualização carregada. Nenhum erro reportado até agora.';});
 window.addEventListener('message',event=>{
  const data=event.data;
  if(event.source!==$('#previewFrame').contentWindow||!data||data.source!=='nexus-preview-error')return;
@@ -417,7 +418,8 @@ async function runPython(){
  }finally{button.disabled=false;}
 }
 function runPreview(){
- const kind=ext(state.active),isPython=kind==='py',canPreview=['html','css','js'].includes(kind);
+ const kind=ext(state.active),isPython=kind==='py',isHtml=['html','htm'].includes(kind),isCss=kind==='css',isJs=['js','jsx','mjs'].includes(kind);
+ const canPreview=isPython||isHtml||isCss||isJs;
  $('#pythonRunner').hidden=!isPython;$('#previewFrame').hidden=isPython||!canPreview;
  $('#previewFrame').title=isPython?'Executor Python':'Pré-visualização do projeto';
  if(isPython){$('#pythonFileLabel').textContent=state.active;return;}
@@ -427,8 +429,11 @@ function runPreview(){
   return;
  }
  clearDiagnostics('Analisando a pré-visualização…');
- let html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';
- const css=state.files['style.css']||'',js=state.files['script.js']||'';
+ const htmlFile=isHtml?state.active:'index.html';
+ const cssFile=isCss?state.active:'style.css';
+ const jsFile=isJs?state.active:'script.js';
+ let html=state.files[htmlFile]||'<h2>Crie um index.html para visualizar.</h2>';
+ const css=state.files[cssFile]||'',js=state.files[jsFile]||'';
  if(!/<html[\s>]/i.test(html))html='<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+html+'</body></html>';
  const safeCss=css.replace(/<\/style/gi,'<\\/style');
  const safeJs=js.replace(/<\/script/gi,'<\\/script');
