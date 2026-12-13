@@ -3,7 +3,7 @@ import { createCodeEditor } from './editor-engine.js';
 const $=s=>document.querySelector(s);
 const state={files:{
  'index.html':[
-  '<!doctype html>','<html lang="pt-BR>','<head>','  <meta charset="UTF-8">','  <meta name="viewport" content="width=device-width, initial-scale=1">','  <title>Meu projeto</title>','</head>','<body>','  <h1>Olá, NEXUS!</h1>','  <p>Seu próximo projeto começa aqui.</p>','</body>','</html>'
+  '<!doctype html>','<html lang="pt-BR">','<head>','  <meta charset="UTF-8">','  <meta name="viewport" content="width=device-width, initial-scale=1">','  <title>Meu projeto</title>','</head>','<body>','  <h1>Olá, NEXUS!</h1>','  <p>Seu próximo projeto começa aqui.</p>','</body>','</html>'
  ].join('\n'),
  'style.css':[
   'body {','  font-family: Arial, sans-serif;','  padding: 40px;','  background: #f4f7f5;','  color: #18251d;','}','h1 { color: #397b25; }'
