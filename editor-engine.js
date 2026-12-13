@@ -2,7 +2,8 @@ const CDN='https://esm.sh/';
 export async function createCodeEditor(fallback,mount){
   let modules;
   try{
-    const [core,langs,language,highlight]=await Promise.race([Promise.all([
+    let timeoutId;
+    const moduleLoad=Promise.all([
       import(CDN+'codemirror@6.0.1'),
       Promise.all([
         import(CDN+'@codemirror/lang-html@6.4.9'),
@@ -14,7 +15,12 @@ export async function createCodeEditor(fallback,mount){
       ]),
       import(CDN+'@codemirror/language@6.10.8'),
       import(CDN+'@lezer/highlight@1.2.1')
-    ]),new Promise((_,reject)=>setTimeout(()=>reject(new Error('O editor profissional demorou demais para carregar; usando o modo simples.')),10000))]);
+    ]);
+    const timeout=new Promise((_,reject)=>{
+      timeoutId=setTimeout(()=>reject(new Error('O editor profissional demorou demais para carregar; usando o modo simples.')),10000);
+    });
+    const [core,langs,language,highlight]=await Promise.race([moduleLoad,timeout]);
+    clearTimeout(timeoutId);
     modules={core,langs,language,highlight};
   }catch(error){
     console.warn('CodeMirror 6 não carregou; usando editor simples.',error);
