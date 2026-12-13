@@ -1,6 +1,7 @@
+import { createCodeEditor } from './editor-engine.js';
 const $=s=>document.querySelector(s);
 const state={files:{'index.html':'<!doctype html>\n<html lang="pt-BR">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Meu projeto</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Olá, NEXUS!</h1>\n  <p>Seu próximo projeto começa aqui.</p>\n  <script src="script.js"><\\/script>\n</body>\n</html>','style.css':'body {\n  font-family: Arial, sans-serif;\n  padding: 40px;\n  background: #f4f7f5;\n  color: #18251d;\n}\nh1 { color: #397b25; }','script.js':'console.log("NEXUS CODE HACKER pronto!");'},active:'index.html',open:['index.html','style.css','script.js'],panel:'editor'};
-const editor=$('#codeEditor');
+const editor=await createCodeEditor($('#codeEditor'),$('#codeEditorMount'));
 
 const highlightLayer=$('#highlightLayer');
 const keywordSets={
@@ -40,7 +41,7 @@ function highlightCode(source){
  output+=escapeCode(source.slice(last));
  return output+(source.endsWith('\n')?' ':'\n');
 }
-function updateHighlight(){if(!highlightLayer)return;highlightLayer.innerHTML=highlightCode(editor.value);highlightLayer.scrollTop=editor.scrollTop;highlightLayer.scrollLeft=editor.scrollLeft;}
+function updateHighlight(){if(!highlightLayer)return;if(editor.isCodeMirror)return;highlightLayer.innerHTML=highlightCode(editor.value);highlightLayer.scrollTop=editor.scrollTop;highlightLayer.scrollLeft=editor.scrollLeft;}
 
 function persist(){try{localStorage.setItem('nexus-project-v1',JSON.stringify(state.files));$('#saveStatus').textContent='Salvo neste dispositivo';}catch(e){$('#saveStatus').textContent='Não foi possível salvar';}}
 try{const saved=JSON.parse(localStorage.getItem('nexus-project-v1')||'null');if(saved&&typeof saved==='object')state.files={...state.files,...saved};}catch(e){}
@@ -49,8 +50,8 @@ function language(name){return ({html:'HTML',css:'CSS',js:'JAVASCRIPT',ts:'TYPES
 function icon(name){return ({html:'◇',css:'▧',js:'◈',ts:'◈',py:'◆',json:'{}',md:'▤'})[ext(name)]||'•'}
 function renderFiles(){const list=$('#fileList');list.innerHTML='';Object.keys(state.files).sort().forEach(name=>{const b=document.createElement('button');b.className='file-item'+(name===state.active?' active':'');b.innerHTML='<span class="file-icon">'+icon(name)+'</span><span></span>';b.querySelector('span:last-child').textContent=name;b.onclick=()=>openFile(name);list.append(b);});}
 function renderTabs(){const bar=$('#tabbar');bar.innerHTML='';state.open.forEach(name=>{const b=document.createElement('div');b.className='tab'+(name===state.active?' active':'');b.innerHTML='<span>'+icon(name)+'</span><span></span><span class="tab-x">×</span>';b.children[1].textContent=name;b.onclick=e=>{if(e.target.classList.contains('tab-x')){state.open=state.open.filter(x=>x!==name);if(!state.open.length)state.open=[state.active];if(state.active===name)state.active=state.open[0];loadEditor();renderTabs();}else openFile(name)};bar.append(b);});}
-function updateLines(){const n=editor.value.split('\n').length;$('#lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');updateHighlight();}
-function loadEditor(){editor.value=state.files[state.active]??'';$('#currentPath').textContent=state.active;$('#languageLabel').textContent=language(state.active);$('#fileInfo').textContent=language(state.active)+' · UTF-8';updateLines();renderFiles();renderTabs();}
+function updateLines(){const n=editor.value.split('\n').length;$('#lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');if(!editor.isCodeMirror)updateHighlight();}
+function loadEditor(){editor.setLanguage?.(state.active);editor.value=state.files[state.active]??'';$('#currentPath').textContent=state.active;$('#languageLabel').textContent=language(state.active);$('#fileInfo').textContent=language(state.active)+' · UTF-8';updateLines();renderFiles();renderTabs();}
 function openFile(name){if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();}
 editor.addEventListener('input',()=>{state.files[state.active]=editor.value;updateLines();persist();if(completionItems.length)closeCompletions();});
 editor.addEventListener('scroll',()=>{$('#lineNumbers').scrollTop=editor.scrollTop;updateHighlight();});
