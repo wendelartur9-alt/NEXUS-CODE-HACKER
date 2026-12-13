@@ -141,11 +141,11 @@ function closeTab(name){
 function renderTabs(){
  const bar=$('#tabbar');bar.innerHTML='';
  state.open.forEach(name=>{
-  const tab=document.createElement('div');tab.className='tab'+(name===state.active?' active':'');tab.setAttribute('role','tab');tab.setAttribute('aria-selected',name===state.active?'true':'false');
+  const tab=document.createElement('div');tab.className='tab'+(name===state.active?' active':'');tab.setAttribute('role','tab');tab.tabIndex=0;tab.setAttribute('aria-selected',name===state.active?'true':'false');
   const fileIcon=document.createElement('span');fileIcon.className='tab-icon';fileIcon.textContent=icon(name);
   const label=document.createElement('span');label.className='tab-name';label.textContent=name;
   const close=document.createElement('button');close.type='button';close.className='tab-x';close.textContent='×';close.setAttribute('aria-label','Fechar '+name);close.disabled=state.open.length<=1;close.addEventListener('click',event=>{event.stopPropagation();closeTab(name);});
-  tab.append(fileIcon,label,close);tab.addEventListener('click',()=>openFile(name));bar.append(tab);
+  tab.append(fileIcon,label,close);tab.addEventListener('click',()=>openFile(name));tab.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openFile(name);}});bar.append(tab);
  }); 
 }
 function updateLines(){const n=editor.value.split('\n').length;$('#lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');if(!editor.isCodeMirror)updateHighlight();}
@@ -230,7 +230,7 @@ function showCompletions(){
  const panel=$('#autocompletePanel');
  const cursor=editor.selectionStart;
  const left=editor.value.slice(0,cursor);
- const match=left.match(/[A-Za-z_$][\\w$-]*$/);
+ const match=left.match(/[A-Za-z_$][\w$-]*$/);
  const prefix=match?match[0]:'';
  completionStart=cursor-prefix.length;completionEnd=cursor;
  const kind=ext(state.active);
