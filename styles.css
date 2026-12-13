@@ -6,3 +6,16 @@
 .find-panel span{color:#819087;font:10px var(--mono);margin-right:auto}
 .find-panel .mini-action{font-size:16px;padding:2px 6px}
 @media(max-width:760px){.find-panel{gap:4px;padding:7px}.find-panel input{width:48%;font-size:10px}.find-panel span{font-size:9px}}
+
+/* NEXUS neon syntax highlighting layer */
+.editor-area{position:relative}
+.highlight-layer{position:absolute;z-index:1;left:60px;right:0;top:15px;bottom:0;margin:0;padding:0 22px 24px 8px;overflow:hidden;pointer-events:none;white-space:pre;font:13px/1.75 var(--mono);tab-size:2;color:#d5e3d9}
+.editor-area textarea{position:absolute;z-index:2;left:60px;right:0;top:15px;bottom:0;width:calc(100% - 60px);height:calc(100% - 15px);padding:0 22px 24px 8px;color:transparent;background:transparent;font:13px/1.75 var(--mono);-webkit-text-fill-color:transparent;caret-color:var(--green)}
+.editor-area textarea::selection{-webkit-text-fill-color:transparent;background:#789d5555}
+.editor-area textarea::placeholder{-webkit-text-fill-color:#68776e;color:#68776e}
+.tok-variable{color:#B6FF45;text-shadow:0 0 8px #B6FF4530}
+.tok-keyword{color:#39B8FF;text-shadow:0 0 8px #39B8FF25}
+.tok-operator{color:#B58AFF;text-shadow:0 0 8px #B58AFF25}
+.tok-plain{color:#D5E3D9}
+.tok-comment{color:#7D8981}
+@media(max-width:760px){.highlight-layer{left:44px;padding-left:6px;font-size:12px}.editor-area textarea{left:44px;width:calc(100% - 44px);padding-left:6px;font-size:12px}}
