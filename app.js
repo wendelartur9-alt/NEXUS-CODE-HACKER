@@ -204,7 +204,7 @@ function runPreview(){
  if(isPython){$('#pythonFileLabel').textContent=state.active;return;}
  const html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';
  const css=state.files['style.css']||'',js=state.files['script.js']||'';
- const doc=html.replace('</head>','<style>'+css.replace(/<\\/style/gi,'')+'</style></head>').replace('</body>','<script>'+js.replace(/<\\/script/gi,'')+'<\\/script></body>');
+ const doc=html.replace('</head>','<style>'+css.replace(/<\/style/gi,'')+'</style></head>').replace('</body>','<script>'+js.replace(/<\/script/gi,'')+'<\\/script></body>');
  $('#previewFrame').srcdoc=doc;
 }
 $('#runBtn').onclick=()=>{showPanel('preview');if(ext(state.active)==='py')runPython();};
