@@ -3,20 +3,23 @@
 Ambiente de desenvolvimento web local, com interface escura e detalhes verde-neon.
 
 ## Começar
-Abra `index.html diretamente no navegador para conhecer a interface. Para testar os recursos PWA e o Service Worker, publique em um servidor HTTPS (por exemplo, GitHub Pages ou Netlify).
+Abra o projeto em um servidor HTTPS (por exemplo, GitHub Pages ou Netlify) para usar os recursos PWA e carregar a biblioteca CodeMirror 6. O editor tenta carregar o CodeMirror pela internet; se a biblioteca não estiver disponível, a área de edição simples continua funcionando como alternativa.
 
-## Recursos desta primeira versão
-- Editor local com abas, numeração de linhas, indentação e fechamento automático de delimitadores.\n- Realce de sintaxe neon: variáveis/funções em verde, palavras-chave em azul e operadores em roxo; textos e números preservados em tom claro.\n- Busca de texto no arquivo com navegação entre resultados.
-- Autocomplete básico por linguagem com Ctrl+Espaço, setas, Enter ou Tab.\n- Atalhos: Ctrl+S para salvar, Ctrl+F para localizar e Ctrl+Enter para abrir a pré-visualização.
-- Arquivos HTML, CSS, JavaScript e outros formatos de texto.
-- Salvamento automático no armazenamento local do navegador.
-- Pré-visualização de HTML com CSS e JavaScript.
-- Terminal interno com comandos limitados.
+## Recursos
+- Editor CodeMirror 6 com realce de sintaxe, numeração de linhas, seleção e edição profissional.
+- Cores neon: variáveis/funções em verde, palavras-chave em azul e operadores em roxo; strings e números permanecem claros.
+- Autocomplete do projeto com Ctrl+Espaço e atalhos de edição.
+- Busca, abas, explorador de arquivos e salvamento automático local.
+- Pré-visualização de HTML, CSS e JavaScript.
+- Terminal interno limitado e simulado; não executa comandos do sistema operacional.
 - Exportação do projeto em JSON e download do arquivo atual.
 - Manifest e cache básico para instalação como PWA.
 
-## Limitações conhecidas
-Esta é uma primeira base funcional, não um IDE completo. O editor ainda não usa Monaco/VS Code, não há execução de Python ou TypeScript, e o terminal é interno e simulado — não executa comandos do sistema operacional. O salvamento fica neste navegador/dispositivo; não existe sincronização em nuvem. O cache offline é básico.
+## Conexão e modo alternativo
+Na primeira abertura, o navegador precisa de internet para baixar os módulos do CodeMirror 6 pelo CDN. Depois de carregados, o navegador pode mantê-los em cache, mas o funcionamento offline da biblioteca não é garantido. Se o CDN falhar, o NEXUS mantém o editor de texto simples para que o projeto continue acessível.
+
+## Limitações
+Python e TypeScript podem ser editados, mas não são executados pelo NEXUS. O terminal é simulado. Os arquivos ficam neste navegador/dispositivo; não há contas nem sincronização em nuvem.
 
 ## Privacidade
-Os arquivos são guardados no armazenamento local do navegador. Exportar cria um arquivo JSON para backup.
+Os arquivos são guardados no armazenamento local do navegador. A biblioteca do editor é carregada de um CDN externo; o código do projeto não é enviado pelo NEXUS para esse serviço.
