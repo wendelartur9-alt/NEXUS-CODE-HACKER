@@ -196,9 +196,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .codemirror-mount .cm-tooltip-autocomplete ul li[aria-selected]{background:#1b321e;color:var(--green)}
 .codemirror-mount .cm-line{padding:0}
 .codemirror-mount[hidden]{display:none!important}
-.editor-area:has(.codemirror-mount:not([hidden])) #lineNumbers,
-.editor-area:has(.codemirror-mount:not([hidden])) #highlightLayer,
-.editor-area:has(.codemirror-mount:not([hidden])) #codeEditor{display:none!important}
+.editor-area.codemirror-active #lineNumbers,
+.editor-area.codemirror-active #highlightLayer,
+.editor-area.codemirror-active #codeEditor{display:none!important}
 .autocomplete-panel{
  position:absolute;z-index:8;top:48px;left:72px;width:min(310px,calc(100% - 90px));max-height:230px;overflow:auto;
  padding:5px;border:1px solid #426b42;border-radius:8px;background:#0b170e;box-shadow:0 14px 34px #000c,0 0 20px #b6ff4510;
