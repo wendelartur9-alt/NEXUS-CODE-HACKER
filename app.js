@@ -29,6 +29,7 @@ function highlightCode(source){
   else if(/^[A-Za-z_$]/.test(value)){
    const declaration=/(?:\b(?:const|let|var|function|class|interface|type|def|async\s+def)\s+|function\s*)$/.test(before);
    const call=/^\s*\(/.test(after);
+   const assignment=/^\s*=(?!=)/.test(after);
    const cssProperty=kind==='css'&&/^\s*:/.test(after);
    const htmlAttribute=kind==='html'&&/<\/?[\w:-]+[^<>]*$/.test(before)&&/^\s*=/.test(after);
    if(declaration||call||assignment||cssProperty||htmlAttribute)cls='tok-variable';
