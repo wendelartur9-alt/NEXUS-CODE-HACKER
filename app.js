@@ -107,7 +107,7 @@ const keywordSets={
 function escapeCode(value){return value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function highlightCode(source){
  const kind=ext(state.active),keywords=keywordSets[kind]||keywordSets.js;
- const token=/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\`(?:\\.|[^\`\\])*\`|<\/?[\w:-]+|@[a-zA-Z-]+|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|[A-Za-z_$][\w$-]*|===|!==|=>|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|\/=|&&|\|\||\?\?|\*\*|[+\-*\/%=<>!&|^~?:]+/g;
+ const token=/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\`(?:\\.|[^\`\\])*\`|<\/?[\w:-]+|@[a-zA-Z-]+|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|[A-Za-z_$][\w$-]*|===|!==|=>|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|\/=|&&|\|\||\?\?|\*\*|[+\-*\/%=<>!&|^~?:]+/g;
  let output='',last=0,match;
  while((match=token.exec(source))!==null){
   output+=escapeCode(source.slice(last,match.index));
@@ -138,7 +138,7 @@ function updateHighlight(){if(!highlightLayer)return;if(editor.isCodeMirror)retu
 
 const STORAGE_KEY='nexus-project-v2';
 function snapshot(){return {version:2,files:{...state.files},active:state.active,open:[...state.open],panel:state.panel,updatedAt:Date.now()};}
-function openDatabase(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível'));return;}const request=indexedDB.open('nexus-code-hacker',1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('projects'))db.createObjectStore('projects');};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+function openDatabase(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível'));return;}const request=indexedDB.open('nexus-code-hacker',1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('projects'))db.createObjectStore('projects');};request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>db.close();resolve(db);};request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('O banco local está ocupado em outra aba.'));});}
 async function readBackup(){const db=await openDatabase();return new Promise((resolve,reject)=>{const request=db.transaction('projects','readonly').objectStore('projects').get('current');request.onsuccess=()=>{db.close();resolve(request.result||null);};request.onerror=()=>{db.close();reject(request.error);};});}
 async function writeBackup(data){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');tx.objectStore('projects').put(data,'current');tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
 function applySnapshot(saved){if(!saved||typeof saved!=='object'||!saved.files||typeof saved.files!=='object')return;state.files={...state.files,...saved.files};const names=Object.keys(state.files);if(typeof saved.active==='string'&&names.includes(saved.active))state.active=saved.active;if(Array.isArray(saved.open))state.open=[...new Set(saved.open.filter(name=>names.includes(name)))];else state.open=[];['index.html','style.css','script.js','app.ts','main.py','data.json','README.md'].forEach(name=>{if(names.includes(name)&&!state.open.includes(name))state.open.push(name);});if(!state.open.length)state.open=[state.active];if(!state.open.includes(state.active))state.open.unshift(state.active);if(['editor','preview','terminal'].includes(saved.panel))state.panel=saved.panel;}
@@ -147,7 +147,6 @@ function persist(){
  const data=snapshot();
  try{
   localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-  localStorage.setItem('nexus-project-v1',JSON.stringify(state.files));
   $('#saveStatus').textContent='Salvo neste dispositivo';
  }catch(error){$('#saveStatus').textContent='Armazenamento local indisponível';}
  pendingBackup=data;
