@@ -310,9 +310,77 @@ editor.addEventListener('keyup',()=>{const before=editor.value.slice(0,editor.se
 function showPanel(panel){state.panel=panel;$('#editorPanel').hidden=panel!=='editor';$('#previewPanel').hidden=panel!=='preview';$('#terminalPanel').hidden=panel!=='terminal';document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='preview')runPreview();persist();}
 document.querySelectorAll('.tool-link').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
 let pyodidePromise=null;
+let diagnostics=[];
+function suggestFix(message,type){
+ const text=String(message||'').toLowerCase();
+ if(type==='SyntaxError'||text.includes('syntaxerror'))return 'Revise parênteses, aspas, chaves, dois-pontos e vírgulas. Confira também a linha anterior.';
+ if(type==='ReferenceError'||text.includes('is not defined')||text.includes('not defined'))return 'O nome usado não foi declarado ou está escrito diferente. Confira a grafia e declare a variável ou função antes de utilizá-la.';
+ if(type==='TypeError'||text.includes('not a function')||text.includes('cannot read'))return 'Confira se o valor existe e se é do tipo esperado antes de acessar uma propriedade ou chamar uma função.';
+ if(text.includes('indentationerror')||text.includes('unexpected indent')||text.includes('expected an indented block'))return 'No Python, alinhe os blocos. Depois de if, for, while ou def, indente o conteúdo de maneira consistente.';
+ if(text.includes('modulenotfounderror')||text.includes('no module named'))return 'O módulo não está disponível neste ambiente. Confira o nome importado e se a biblioteca funciona no Pyodide.';
+ if(text.includes('nameerror'))return 'Confira se a variável ou função foi escrita corretamente e se foi criada antes de ser utilizada.';
+ if(text.includes('zerodivisionerror'))return 'Verifique o divisor antes da operação e trate o caso em que ele seja igual a zero.';
+ if(text.includes('indexerror')||text.includes('list index out of range'))return 'Confira o tamanho da lista antes de acessar essa posição. Os índices começam em zero.';
+ if(text.includes('keyerror'))return 'Confira se a chave existe no dicionário antes de acessá-la.';
+ if(text.includes('failed to fetch')||text.includes('networkerror')||text.includes('loading chunk'))return 'Verifique sua conexão com a internet e tente novamente. Uma biblioteca externa pode não ter carregado.';
+ return 'Confira a linha indicada e as linhas próximas. Revise nomes, símbolos, parênteses e os valores usados nessa parte do código.';
+}
+function renderDiagnostics(){
+ const list=$('#diagnosticList'),summary=$('#diagnosticSummary');
+ if(!list||!summary)return;
+ list.innerHTML='';
+ summary.textContent=diagnostics.length?diagnostics.length+' problema(s) encontrado(s)':'Nenhum erro detectado nesta execução.';
+ $('#diagnosticsPanel').classList.toggle('has-errors',diagnostics.length>0);
+ if(!diagnostics.length){
+  const empty=document.createElement('p');empty.className='diagnostic-empty';empty.textContent='Execute seu projeto para analisar possíveis erros.';list.append(empty);return;
+ }
+ diagnostics.forEach(item=>{
+  const card=document.createElement('article');card.className='diagnostic-item';
+  const heading=document.createElement('div');heading.className='diagnostic-heading';
+  const kind=document.createElement('strong');kind.textContent=item.type||'Erro';
+  const location=document.createElement('span');location.textContent=(item.file||'Arquivo desconhecido')+(item.line?' · linha '+item.line:'');
+  heading.append(kind,location);
+  const message=document.createElement('p');message.className='diagnostic-message';message.textContent=item.message;
+  const solution=document.createElement('p');solution.className='diagnostic-solution';solution.textContent='COMO CORRIGIR: '+item.solution;
+  card.append(heading,message,solution);
+  if(item.file&&item.line&&state.files[item.file]){
+   const go=document.createElement('button');go.type='button';go.className='diagnostic-go';go.textContent='Ir para a linha →';
+   go.addEventListener('click',()=>jumpToDiagnostic(item));card.append(go);
+  }
+  list.append(card);
+ });
+}
+function clearDiagnostics(message='Análise concluída.'){
+ diagnostics=[];renderDiagnostics();
+ const summary=$('#diagnosticSummary');if(summary)summary.textContent=message;
+}
+function addDiagnostic(item){
+ diagnostics.push({...item,solution:item.solution||suggestFix(item.message,item.type)});
+ renderDiagnostics();
+}
+function jumpToDiagnostic(item){
+ if(!item.file||!item.line||!state.files[item.file])return;
+ openFile(item.file);showPanel('editor');
+ const lines=editor.value.split('\n');
+ const line=Math.max(1,Math.min(Number(item.line)||1,lines.length));
+ const position=lines.slice(0,line-1).reduce((total,value)=>total+value.length+1,0);
+ editor.setSelectionRange(position,position+lines[line-1].length);editor.focus();
+}
+function parsePythonDiagnostic(error,file){
+ const message=String(error?.message||error||'Erro desconhecido');
+ const matches=[...message.matchAll(/line (\d+)/gi)];
+ const line=matches.length?Number(matches[matches.length-1][1]):null;
+ const type=error?.name||((message.match(/([A-Za-z]+Error):/)||[])[1])||'Erro de execução';
+ addDiagnostic({type,file,line,message:message.split('\n').slice(-5).join('\n')});
+}
+window.addEventListener('message',event=>{
+ const data=event.data;
+ if(event.source!==$('#previewFrame').contentWindow||!data||data.source!=='nexus-preview-error')return;
+ addDiagnostic({type:data.type||'Erro JavaScript',file:data.file||'script.js',line:data.line||null,message:data.message||'Erro não identificado na pré-visualização.'});
+});
 async function runPython(){
- const output=$('#pythonOutput'),button=$('#runPythonBtn'),code=state.files[state.active]||'';
- output.textContent='Iniciando ambiente Python no navegador...';button.disabled=true;
+ const output=$('#pythonOutput'),button=$('#runPythonBtn'),file=state.active,code=state.files[file]||'';
+ clearDiagnostics('Executando Python…');output.textContent='Iniciando ambiente Python no navegador...';button.disabled=true;
  try{
   if(!pyodidePromise){
    pyodidePromise=import('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs')
@@ -324,25 +392,27 @@ async function runPython(){
   await runtime.runPythonAsync(code);
   const result=runtime.runPython('_nexus_output.getvalue()');
   output.textContent=result||'Programa finalizado sem imprimir resultados.';
+  clearDiagnostics('Execução concluída sem erros detectados.');
  }catch(error){
   output.textContent='Erro ao executar Python:\n'+(error?.message||String(error));
+  parsePythonDiagnostic(error,file);
  }finally{button.disabled=false;}
 }
 function runPreview(){
  const isPython=ext(state.active)==='py';
- $('#pythonRunner').hidden=!isPython;
- $('#previewFrame').hidden=isPython;
+ $('#pythonRunner').hidden=!isPython;$('#previewFrame').hidden=isPython;
  $('#previewFrame').title=isPython?'Pré-visualização HTML':'Pré-visualização do projeto';
  if(isPython){$('#pythonFileLabel').textContent=state.active;return;}
+ clearDiagnostics('Analisando a pré-visualização…');
  let html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';
  const css=state.files['style.css']||'',js=state.files['script.js']||'';
  if(!/<html[\s>]/i.test(html))html='<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+html+'</body></html>';
  const safeCss=css.replace(/<\/style/gi,'<\\/style');
  const safeJs=js.replace(/<\/script/gi,'<\\/script');
- const styleTag='<style>'+safeCss+'</style>';
- const scriptTag='<script>'+safeJs+'</script>';
- if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,styleTag+'</head>');
- else html=html.replace(/<html([^>]*)>/i,'<html$1><head>'+styleTag+'</head>');
+ const bridgeScript='<script>window.addEventListener("error",function(e){parent.postMessage({source:"nexus-preview-error",type:"JavaScript",file:"script.js",line:e.lineno||null,message:e.message||"Erro JavaScript"},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({source:"nexus-preview-error",type:"Promise rejeitada",file:"script.js",line:null,message:String(e.reason&&e.reason.message||e.reason||"Promise rejeitada")},"*")});</script>';
+ const styleTag='<style>'+safeCss+'</style>',scriptTag='<script>'+safeJs+'</script>';
+ if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,bridgeScript+styleTag+'</head>');
+ else html=html.replace(/<html([^>]*)>/i,'<html$1><head>'+bridgeScript+styleTag+'</head>');
  if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,scriptTag+'</body>');
  else if(/<\/html>/i.test(html))html=html.replace(/<\/html>/i,scriptTag+'</html>');
  else html+=scriptTag;
