@@ -197,3 +197,13 @@ body{background:radial-gradient(ellipse at 55% -25%,#172538 0%,#0a101a 42%,#070a
 @keyframes nexus-particles{0%{background-position:13px 21px,81px 64px,151px 117px;opacity:.18}50%{opacity:.48}100%{background-position:150px 194px,292px 261px,434px 356px;opacity:.18}}
 @media(prefers-reduced-motion:reduce){.app-shell:before{animation:none}}
 @media(max-width:760px){.language-select{max-width:112px;padding:5px 6px}}
+
+/* Linguagens visíveis e partículas discretas */
+.language-quickbar{display:flex;align-items:center;gap:7px;padding:9px 17px;background:#0c1520;border-bottom:1px solid #202d3e;overflow-x:auto}
+.language-quickbar button{flex:0 0 auto;padding:6px 11px;border:1px solid #29394b;border-radius:7px;background:#101b29;color:#91a2b6;font:10px var(--mono);letter-spacing:.5px;cursor:pointer;transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
+.language-quickbar button:hover{color:#dfffc0;border-color:#668b43;background:#18271d}
+.language-quickbar button.active{color:#c5ff72;border-color:#6e9e43;background:#1a2b1d;box-shadow:0 0 13px #b6ff4520,inset 0 0 10px #b6ff4508}
+body:after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.2;background-image:radial-gradient(2px 7px at 8% 24%,#b6ff45 65%,transparent 75%),radial-gradient(2px 6px at 77% 68%,#7cff9a 65%,transparent 75%),radial-gradient(1px 5px at 48% 82%,#b6ff45 65%,transparent 75%),radial-gradient(2px 7px at 91% 17%,#b6ff45 65%,transparent 75%);background-size:347px 283px;animation:nexus-fragments 18s linear infinite}
+@keyframes nexus-fragments{0%{background-position:0 0;opacity:.1}50%{opacity:.27}100%{background-position:170px 230px;opacity:.1}}
+@media(max-width:760px){.language-quickbar{padding:7px 9px;gap:5px}.language-quickbar button{padding:6px 9px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
