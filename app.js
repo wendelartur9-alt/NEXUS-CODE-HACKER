@@ -10,7 +10,20 @@ const state={files:{
  ].join('\n'),
  'script.js':'console.log("NEXUS CODE HACKER pronto!");'
 },active:'index.html',open:['index.html','style.css','script.js'],panel:'editor'};
-let editor;
+const fallbackEditor=$('#codeEditor');
+let activeEditor=fallbackEditor;
+const editorEventListeners=Object.create(null);
+const editor=new Proxy({},{
+ get(_target,property){
+  if(property==='addEventListener')return (type,listener)=>{
+   (editorEventListeners[type]??=[]).push(listener);
+   activeEditor.addEventListener(type,listener);
+  };
+  const value=activeEditor[property];
+  return typeof value==='function'?value.bind(activeEditor):value;
+ },
+ set(_target,property,value){activeEditor[property]=value;return true;}
+});
 
 const highlightLayer=$('#highlightLayer');
 function initMatrixRain(){
@@ -70,7 +83,20 @@ function initMatrixRain(){
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
 }
 initMatrixRain();
-editor=await createCodeEditor($('#codeEditor'),$('#codeEditorMount'));
+createCodeEditor(fallbackEditor,$('#codeEditorMount')).then(nextEditor=>{
+ if(nextEditor===fallbackEditor)return;
+ const textBeforeUpgrade=fallbackEditor.value;
+ const selectionStart=fallbackEditor.selectionStart;
+ const selectionEnd=fallbackEditor.selectionEnd;
+ const scrollTop=fallbackEditor.scrollTop;
+ activeEditor=nextEditor;
+ nextEditor.value=textBeforeUpgrade;
+ nextEditor.setLanguage?.(state.active);
+ nextEditor.setSelectionRange(selectionStart,selectionEnd);
+ nextEditor.scrollTop=scrollTop;
+ Object.entries(editorEventListeners).forEach(([type,listeners])=>listeners.forEach(listener=>nextEditor.addEventListener(type,listener)));
+ updateLines();
+}).catch(error=>console.warn('O editor simples continuará ativo.',error));
 const keywordSets={
  js:new Set('const let var function return if else for while do switch case break continue class extends new this super import from export default async await try catch finally throw typeof instanceof in of void delete true false null undefined'.split(' ')),
  ts:new Set('const let var function return if else for while do switch case break continue class extends new this super import from export default async await try catch finally throw typeof instanceof in of void delete true false null undefined interface type enum public private protected readonly implements abstract as satisfies keyof'.split(' ')),
