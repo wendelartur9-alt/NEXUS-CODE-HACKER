@@ -147,8 +147,10 @@ function applySnapshot(saved){if(!saved||typeof saved!=='object'||!saved.files||
 let backupQueue=Promise.resolve(),backupTimer=0,pendingBackup=null;
 function persist(){
  const data=snapshot();
+ let localSaved=false;
  try{
   localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  localSaved=true;
   $('#saveStatus').textContent='Salvo neste dispositivo';
  }catch(error){$('#saveStatus').textContent='Armazenamento local indisponível';}
  pendingBackup=data;
@@ -156,7 +158,9 @@ function persist(){
  backupTimer=setTimeout(()=>{
   const latest=pendingBackup;pendingBackup=null;
   backupQueue=backupQueue.catch(()=>{}).then(()=>writeBackup(latest));
-  backupQueue.then(()=>{$('#saveStatus').textContent='Salvo com backup';}).catch(()=>{$('#saveStatus').textContent='Salvo localmente';});
+  backupQueue.then(()=>{$('#saveStatus').textContent='Salvo com backup';}).catch(()=>{
+   $('#saveStatus').textContent=localSaved?'Salvo localmente':'Falha ao salvar';
+  });
  },350);
 }
 async function restoreProject(){let local=null;try{local=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch(e){}if(!local){try{const legacy=JSON.parse(localStorage.getItem('nexus-project-v1')||'null');if(legacy)local={files:legacy};}catch(e){}}let backup=null;try{backup=await readBackup();}catch(e){}const saved=(backup&&(!local||Number(backup.updatedAt||0)>Number(local.updatedAt||0)))?backup:local;applySnapshot(saved);}
@@ -393,7 +397,7 @@ function parsePythonDiagnostic(error,file){
  const type=error?.name||((message.match(/([A-Za-z]+Error):/)||[])[1])||'Erro de execução';
  addDiagnostic({type,file,line,message:message.split('\n').slice(-5).join('\n')});
 }
-$('#previewFrame').addEventListener('load',()=>{if(!diagnostics.length)$('#diagnosticSummary').textContent='Pré-visualização carregada. Nenhum erro reportado até agora.';});
+$('#previewFrame').addEventListener('load',()=>{if(!diagnostics.length&&!$('#previewFrame').hidden)$('#diagnosticSummary').textContent='Pré-visualização carregada. Nenhum erro reportado até agora.';});
 window.addEventListener('message',event=>{
  const data=event.data;
  if(event.source!==$('#previewFrame').contentWindow||!data||data.source!=='nexus-preview-error')return;
