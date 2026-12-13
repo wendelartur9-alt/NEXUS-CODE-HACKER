@@ -10,7 +10,7 @@ const state={files:{
  ].join('\n'),
  'script.js':'console.log("NEXUS CODE HACKER pronto!");'
 },active:'index.html',open:['index.html','style.css','script.js'],panel:'editor'};
-const editor=await createCodeEditor($('#codeEditor'),$('#codeEditorMount'));
+let editor;
 
 const highlightLayer=$('#highlightLayer');
 function initMatrixRain(){
@@ -70,6 +70,7 @@ function initMatrixRain(){
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
 }
 initMatrixRain();
+editor=await createCodeEditor($('#codeEditor'),$('#codeEditorMount'));
 const keywordSets={
  js:new Set('const let var function return if else for while do switch case break continue class extends new this super import from export default async await try catch finally throw typeof instanceof in of void delete true false null undefined'.split(' ')),
  ts:new Set('const let var function return if else for while do switch case break continue class extends new this super import from export default async await try catch finally throw typeof instanceof in of void delete true false null undefined interface type enum public private protected readonly implements abstract as satisfies keyof'.split(' ')),
@@ -327,7 +328,7 @@ $('#formatBtn').onclick=()=>{
  try{editor.value=JSON.stringify(JSON.parse(editor.value),null,2);state.files[state.active]=editor.value;updateLines();persist();}
  catch(error){alert('JSON inválido: corrija a sintaxe antes de formatar.');}
 };
-$('#downloadBtn').onclick=()=>{const blob=new Blob([editor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=state.active;a.click();URL.revokeObjectURL(url);};
+$('#downloadBtn').onclick=()=>{const blob=new Blob([editor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=state.active;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({name:'MEU-PROJETO',files:state.files},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexus-projeto.json';a.click();URL.revokeObjectURL(url);};
 $('#terminalForm').onsubmit=e=>{e.preventDefault();const input=$('#terminalInput'),cmd=input.value.trim(),out=$('#terminalOutput');const p=document.createElement('p');p.textContent='nexus ❯ '+cmd;out.append(p);const result=document.createElement('p');const parts=cmd.split(' ');if(cmd==='help')result.textContent='Comandos: help, ls, pwd, cat nome, clear, run';else if(cmd==='ls')result.textContent=Object.keys(state.files).join('   ');else if(cmd==='pwd')result.textContent='/workspace';else if(parts[0]==='cat')result.textContent=state.files[parts[1]]??'Arquivo não encontrado.';else if(cmd==='clear'){out.innerHTML='';input.value='';return;}else if(cmd==='run'){showPanel('preview');if(ext(state.active)==='py')runPython();result.textContent='Execução solicitada. Confira o painel de visualização.';}else result.textContent='Comando não reconhecido. Digite help.';out.append(result);input.value='';out.scrollTop=out.scrollHeight;};
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#installBtn').hidden=false;});$('#installBtn').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#installBtn').hidden=true;};
