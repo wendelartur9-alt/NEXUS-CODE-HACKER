@@ -53,10 +53,10 @@ export async function createCodeEditor(fallback,mount){
     return [];
   }
   let adapter;
+  const listeners={input:[],scroll:[],keydown:[],keyup:[]};
   const inputExtension=EditorView.updateListener.of(update=>{if(update.docChanged&&adapter)listeners.input.forEach(fn=>fn({target:adapter}));});
   const view=new EditorView({doc:fallback.value,parent:mount,extensions:[basicSetup,theme,syntaxHighlighting(neon),languageSlot.of(languageFor('index.html')),inputExtension]});
   fallback.hidden=true;mount.hidden=false;
-  const listeners={input:[],scroll:[],keydown:[],keyup:[]};
   adapter={
     isCodeMirror:true,
     get value(){return view.state.doc.toString();},
