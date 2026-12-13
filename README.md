@@ -1,25 +1,26 @@
 # NEXUS CODE HACKER
 
-Ambiente de desenvolvimento web local, com interface escura e detalhes verde-neon.
+Ambiente de desenvolvimento no navegador com interface futurista, tema escuro e detalhes verde-neon.
 
 ## Começar
-Abra o projeto em um servidor HTTPS (por exemplo, GitHub Pages ou Netlify) para usar os recursos PWA e carregar a biblioteca CodeMirror 6. O editor tenta carregar o CodeMirror pela internet; se a biblioteca não estiver disponível, a área de edição simples continua funcionando como alternativa.
+Abra o projeto em um servidor HTTPS, como GitHub Pages ou Netlify. O NEXUS usa CodeMirror 6 para edição profissional e mantém um editor de texto simples como alternativa se a biblioteca externa não carregar.
 
 ## Recursos
-- Editor CodeMirror 6 com realce de sintaxe, numeração de linhas, seleção e edição profissional.
-- Cores neon: variáveis/funções em verde, palavras-chave em azul e operadores em roxo; strings e números permanecem claros.
+- Editor CodeMirror 6 com realce de sintaxe, numeração de linhas, seleção e edição.
+- Cores neon: variáveis e funções em verde, palavras-chave em azul e operadores em roxo; textos e números permanecem claros.
 - Autocomplete do projeto com Ctrl+Espaço e atalhos de edição.
 - Busca, abas, explorador de arquivos e salvamento automático local.
-- Pré-visualização de HTML, CSS e JavaScript.\n- Execução de Python no navegador com Pyodide, exibindo a saída e mensagens de erro.
+- Pré-visualização isolada de HTML, CSS e JavaScript.
+- Execução de Python no navegador com Pyodide e painel próprio para a saída e erros.
+- Animação de fragmentos de caracteres digitais em queda, com respeito à preferência por movimento reduzido.
 - Terminal interno limitado e simulado; não executa comandos do sistema operacional.
 - Exportação do projeto em JSON e download do arquivo atual.
 - Manifest e cache básico para instalação como PWA.
 
-## Conexão e modo alternativo
-Na primeira abertura, o navegador precisa de internet para baixar os módulos do CodeMirror 6 pelo CDN. Depois de carregados, o navegador pode mantê-los em cache, mas o funcionamento offline da biblioteca não é garantido. Se o CDN falhar, o NEXUS mantém o editor de texto simples para que o projeto continue acessível.
+## Limitações importantes
+A primeira abertura pode precisar de internet para carregar CodeMirror e a primeira execução Python baixa o ambiente Pyodide. O funcionamento offline dessas bibliotecas externas não é garantido. O comando Python input() ainda não tem entrada interativa. TypeScript pode ser editado, mas não é executado pelo NEXUS. O terminal é simulado. Os arquivos ficam neste navegador/dispositivo; não há contas nem sincronização em nuvem.
 
-## Limitações
-Python pode ser executado no navegador pelo Pyodide; a primeira execução exige internet para carregar o runtime e `input()` ainda não possui entrada interativa. TypeScript pode ser editado, mas não é executado pelo NEXUS. O terminal é simulado. Os arquivos ficam neste navegador/dispositivo; não há contas nem sincronização em nuvem.
+A formatação automática está limitada a JSON para evitar alterações perigosas no código de outras linguagens.
 
 ## Privacidade
-Os arquivos são guardados no armazenamento local do navegador. A biblioteca do editor é carregada de um CDN externo; o código do projeto não é enviado pelo NEXUS para esse serviço.
+Os arquivos do projeto são guardados no armazenamento local do navegador. CodeMirror e Pyodide são carregados de CDNs externos; o NEXUS não envia automaticamente os arquivos do projeto para esses serviços.
