@@ -1,8 +1,88 @@
+import { createCodeEditor } from './editor-engine.js';
+
 const $=s=>document.querySelector(s);
-const state={files:{'index.html':'<!doctype html>\n<html lang="pt-BR">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Meu projeto</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Olá, NEXUS!</h1>\n  <p>Seu próximo projeto começa aqui.</p>\n  <script src="script.js"><\\/script>\n</body>\n</html>','style.css':'body {\n  font-family: Arial, sans-serif;\n  padding: 40px;\n  background: #f4f7f5;\n  color: #18251d;\n}\nh1 { color: #397b25; }','script.js':'console.log("NEXUS CODE HACKER pronto!");'},active:'index.html',open:['index.html','style.css','script.js'],panel:'editor'};
-const editor=$('#codeEditor');
+const state={files:{
+ 'index.html':\`<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu projeto</title>
+</head>
+<body>
+  <h1>Olá, NEXUS!</h1>
+  <p>Seu próximo projeto começa aqui.</p>
+</body>
+</html>\`,
+ 'style.css':\`body {
+  font-family: Arial, sans-serif;
+  padding: 40px;
+  background: #f4f7f5;
+  color: #18251d;
+}
+h1 { color: #397b25; }\`,
+ 'script.js':'console.log("NEXUS CODE HACKER pronto!");'
+},active:'index.html',open:['index.html','style.css','script.js'],panel:'editor'};
+const editor=await createCodeEditor($('#codeEditor'),$('#codeEditorMount'));
 
 const highlightLayer=$('#highlightLayer');
+function initMatrixRain(){
+ const canvas=$('#matrixRain');if(!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const glyphs=['01','10','0x','{ }','</>','//','=>','[]','&&',';','_','fn','<>','101'];
+ let width=0,height=0,fragments=[],raf=0,last=0;
+ function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  width=window.innerWidth;height=window.innerHeight;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  canvas.style.width=width+'px';canvas.style.height=height+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.min(112,Math.max(42,Math.floor(width/(window.innerWidth<700?9:13))));
+  fragments=Array.from({length:count},()=>({
+   x:Math.random()*width,y:Math.random()*height,
+   speed:.35+Math.random()*1.65,drift:(Math.random()-.5)*.38,
+   alpha:.12+Math.random()*.42,size:9+Math.random()*6,
+   text:glyphs[Math.floor(Math.random()*glyphs.length)],
+   tail:1+Math.floor(Math.random()*3)
+  }));
+  draw();
+ }
+ function draw(){
+  ctx.clearRect(0,0,width,height);
+  fragments.forEach(f=>{
+   ctx.save();ctx.font=f.size+'px Consolas,monospace';ctx.textBaseline='top';
+   ctx.shadowColor='#83ff4d';ctx.shadowBlur=7;
+   for(let i=f.tail;i>0;i--){
+    ctx.globalAlpha=f.alpha*.12;ctx.fillStyle='#67ff8a';
+    ctx.fillText(f.text,f.x-f.drift*i*5,f.y-i*f.size*.9);
+   }
+   ctx.globalAlpha=f.alpha;ctx.fillStyle='#b6ff65';ctx.fillText(f.text,f.x,f.y);ctx.restore();
+  });
+ }
+ function tick(now){
+  if(document.hidden){raf=0;return;}
+  if(now-last>38){
+   const delta=Math.min((now-last)/16.67,2);last=now;
+   fragments.forEach(f=>{
+    f.y+=f.speed*delta;f.x+=f.drift*delta;
+    if(f.y>height+36||f.x<-60||f.x>width+60){
+     f.y=-Math.random()*height*.35;f.x=Math.random()*width;
+     f.text=glyphs[Math.floor(Math.random()*glyphs.length)];
+     f.speed=.35+Math.random()*1.65;f.alpha=.12+Math.random()*.42;
+    }
+   });
+   draw();
+  }
+  raf=requestAnimationFrame(tick);
+ }
+ function start(){if(!reduced&&!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick);}}
+ function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+ resize();if(!reduced)start();
+ window.addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+}
+initMatrixRain();
 const keywordSets={
  js:new Set('const let var function return if else for while do switch case break continue class extends new this super import from export default async await try catch finally throw typeof instanceof in of void delete true false null undefined'.split(' ')),
  ts:new Set('const let var function return if else for while do switch case break continue class extends new this super import from export default async await try catch finally throw typeof instanceof in of void delete true false null undefined interface type enum public private protected readonly implements abstract as satisfies keyof'.split(' ')),
@@ -43,21 +123,55 @@ function highlightCode(source){
 function updateHighlight(){if(!highlightLayer)return;if(editor.isCodeMirror)return;highlightLayer.innerHTML=highlightCode(editor.value);highlightLayer.scrollTop=editor.scrollTop;highlightLayer.scrollLeft=editor.scrollLeft;}
 
 const STORAGE_KEY='nexus-project-v2';
-function snapshot(){return {version:2,files:state.files,active:state.active,open:state.open,panel:state.panel,updatedAt:Date.now()};}
+function snapshot(){return {version:2,files:{...state.files},active:state.active,open:[...state.open],panel:state.panel,updatedAt:Date.now()};}
 function openDatabase(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível'));return;}const request=indexedDB.open('nexus-code-hacker',1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('projects'))db.createObjectStore('projects');};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function readBackup(){const db=await openDatabase();return new Promise((resolve,reject)=>{const request=db.transaction('projects','readonly').objectStore('projects').get('current');request.onsuccess=()=>{db.close();resolve(request.result||null);};request.onerror=()=>{db.close();reject(request.error);};});}
 async function writeBackup(data){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');tx.objectStore('projects').put(data,'current');tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
 function applySnapshot(saved){if(!saved||typeof saved!=='object'||!saved.files||typeof saved.files!=='object')return;state.files={...state.files,...saved.files};const names=Object.keys(state.files);if(typeof saved.active==='string'&&names.includes(saved.active))state.active=saved.active;if(Array.isArray(saved.open))state.open=[...new Set(saved.open.filter(name=>names.includes(name)))];else state.open=[];['index.html','style.css','script.js','app.ts','main.py','data.json','README.md'].forEach(name=>{if(names.includes(name)&&!state.open.includes(name))state.open.push(name);});if(!state.open.length)state.open=[state.active];if(!state.open.includes(state.active))state.open.unshift(state.active);if(['editor','preview','terminal'].includes(saved.panel))state.panel=saved.panel;}
-function persist(){const data=snapshot();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));localStorage.setItem('nexus-project-v1',JSON.stringify(state.files));$('#saveStatus').textContent='Salvo neste dispositivo';}catch(e){$('#saveStatus').textContent='Backup local indisponível';}writeBackup(data).then(()=>{$('#saveStatus').textContent='Salvo com backup';}).catch(()=>{$('#saveStatus').textContent='Salvo localmente';});}
+let backupQueue=Promise.resolve();
+function persist(){
+ const data=snapshot();
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  localStorage.setItem('nexus-project-v1',JSON.stringify(state.files));
+  $('#saveStatus').textContent='Salvo neste dispositivo';
+ }catch(error){$('#saveStatus').textContent='Armazenamento local indisponível';}
+ backupQueue=backupQueue.catch(()=>{}).then(()=>writeBackup(data));
+ backupQueue.then(()=>{$('#saveStatus').textContent='Salvo com backup';}).catch(()=>{$('#saveStatus').textContent='Salvo localmente';});
+}
 async function restoreProject(){let local=null;try{local=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch(e){}if(!local){try{const legacy=JSON.parse(localStorage.getItem('nexus-project-v1')||'null');if(legacy)local={files:legacy};}catch(e){}}let backup=null;try{backup=await readBackup();}catch(e){}const saved=(backup&&(!local||Number(backup.updatedAt||0)>Number(local.updatedAt||0)))?backup:local;applySnapshot(saved);}
 function ext(name){return (name.split('.').pop()||'').toLowerCase()}
 function language(name){return ({html:'HTML',css:'CSS',js:'JAVASCRIPT',ts:'TYPESCRIPT',py:'PYTHON',json:'JSON',md:'MARKDOWN'})[ext(name)]||'TEXTO'}
 function icon(name){return ({html:'◇',css:'▧',js:'◈',ts:'◈',py:'◆',json:'{}',md:'▤'})[ext(name)]||'•'}
 function renderFiles(){const list=$('#fileList');list.innerHTML='';Object.keys(state.files).sort().forEach(name=>{const b=document.createElement('button');b.className='file-item'+(name===state.active?' active':'');b.innerHTML='<span class="file-icon">'+icon(name)+'</span><span></span>';b.querySelector('span:last-child').textContent=name;b.onclick=()=>openFile(name);list.append(b);});}
-function renderTabs(){const bar=$('#tabbar');bar.innerHTML='';state.open.forEach(name=>{const b=document.createElement('div');b.className='tab'+(name===state.active?' active':'');b.innerHTML='<span>'+icon(name)+'</span><span></span><span class="tab-x">×</span>';b.children[1].textContent=name;b.onclick=e=>{if(e.target.classList.contains('tab-x')){state.open=state.open.filter(x=>x!==name);if(!state.open.length)state.open=[state.active];if(state.active===name)state.active=state.open[0];loadEditor();renderTabs();}else openFile(name)};bar.append(b);});}
+function closeTab(name){
+ if(state.open.length<=1)return;
+ const index=state.open.indexOf(name);
+ state.open=state.open.filter(item=>item!==name);
+ if(state.active===name)state.active=state.open[Math.min(index,state.open.length-1)];
+ loadEditor();persist();
+}
+function renderTabs(){
+ const bar=$('#tabbar');bar.innerHTML='';
+ state.open.forEach(name=>{
+  const tab=document.createElement('div');tab.className='tab'+(name===state.active?' active':'');tab.setAttribute('role','tab');tab.setAttribute('aria-selected',name===state.active?'true':'false');
+  const fileIcon=document.createElement('span');fileIcon.className='tab-icon';fileIcon.textContent=icon(name);
+  const label=document.createElement('span');label.className='tab-name';label.textContent=name;
+  const close=document.createElement('button');close.type='button';close.className='tab-x';close.textContent='×';close.setAttribute('aria-label','Fechar '+name);close.disabled=state.open.length<=1;close.addEventListener('click',event=>{event.stopPropagation();closeTab(name);});
+  tab.append(fileIcon,label,close);tab.addEventListener('click',()=>openFile(name));bar.append(tab);
+ }); 
+}
 function updateLines(){const n=editor.value.split('\n').length;$('#lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');if(!editor.isCodeMirror)updateHighlight();}
-function loadEditor(){editor.setLanguage?.(state.active);editor.value=state.files[state.active]??'';$('#currentPath').textContent=state.active;$('#languageLabel').textContent=language(state.active);$('#fileInfo').textContent=language(state.active)+' · UTF-8';updateLines();renderFiles();renderTabs();}
-function openFile(name){if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();}
+function loadEditor(){
+ editor.setLanguage?.(state.active);
+ editor.value=state.files[state.active]??'';
+ $('#currentPath').textContent=state.active;
+ $('#languageLabel').textContent=language(state.active);
+ $('#fileInfo').textContent=language(state.active)+' · UTF-8';
+ document.querySelectorAll('[data-language]').forEach(button=>button.classList.toggle('active',button.dataset.language===ext(state.active)));
+ updateLines();renderFiles();renderTabs();
+}
+function openFile(name){if(!Object.prototype.hasOwnProperty.call(state.files,name))return;if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();persist();}
 function selectLanguage(type){const names={html:'index.html',css:'style.css',js:'script.js',ts:'app.ts',py:'main.py',json:'data.json',md:'README.md'};const name=names[type];if(!name)return;if(!Object.prototype.hasOwnProperty.call(state.files,name))state.files[name]='';if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();persist();document.querySelectorAll('[data-language]').forEach(button=>button.classList.toggle('active',button.dataset.language===type));}
 $('#languageSelect').addEventListener('change',e=>{if(e.target.value)selectLanguage(e.target.value);e.target.value='';});
 document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>selectLanguage(button.dataset.language)));
@@ -188,12 +302,12 @@ async function runPython(){
     .catch(error=>{pyodidePromise=null;throw error;});
   }
   const runtime=await pyodidePromise;
-  runtime.runPython('import sys, io\\n_nexus_output = io.StringIO()\\nsys.stdout = _nexus_output\\nsys.stderr = _nexus_output');
+  runtime.runPython('import sys, io\n_nexus_output = io.StringIO()\nsys.stdout = _nexus_output\nsys.stderr = _nexus_output');
   await runtime.runPythonAsync(code);
   const result=runtime.runPython('_nexus_output.getvalue()');
   output.textContent=result||'Programa finalizado sem imprimir resultados.';
  }catch(error){
-  output.textContent='Erro ao executar Python:\\n'+(error?.message||String(error));
+  output.textContent='Erro ao executar Python:\n'+(error?.message||String(error));
  }finally{button.disabled=false;}
 }
 function runPreview(){
@@ -202,20 +316,33 @@ function runPreview(){
  $('#previewFrame').hidden=isPython;
  $('#previewFrame').title=isPython?'Pré-visualização HTML':'Pré-visualização do projeto';
  if(isPython){$('#pythonFileLabel').textContent=state.active;return;}
- const html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';
+ let html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';
  const css=state.files['style.css']||'',js=state.files['script.js']||'';
- const doc=html.replace('</head>','<style>'+css.replace(/<\/style/gi,'')+'</style></head>').replace('</body>','<script>'+js.replace(/<\/script/gi,'')+'<\\/script></body>');
- $('#previewFrame').srcdoc=doc;
+ if(!/<html[\s>]/i.test(html))html='<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+html+'</body></html>';
+ const safeCss=css.replace(/<\/style/gi,'<\\/style');
+ const safeJs=js.replace(/<\/script/gi,'<\\/script');
+ const styleTag='<style>'+safeCss+'</style>';
+ const scriptTag='<script>'+safeJs+'</script>';
+ if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,styleTag+'</head>');
+ else html=html.replace(/<html([^>]*)>/i,'<html$1><head>'+styleTag+'</head>');
+ if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,scriptTag+'</body>');
+ else if(/<\/html>/i.test(html))html=html.replace(/<\/html>/i,scriptTag+'</html>');
+ else html+=scriptTag;
+ $('#previewFrame').srcdoc=html;
 }
 $('#runBtn').onclick=()=>{showPanel('preview');if(ext(state.active)==='py')runPython();};
 $('#refreshPreview').onclick=()=>{if(ext(state.active)==='py')runPython();else runPreview();};
 $('#runPythonBtn').onclick=runPython;
 $('#newFileBtn').onclick=()=>{$('#newFileName').value='';$('#newFileDialog').showModal();$('#newFileName').focus();};
-$('#newFileForm').onsubmit=e=>{e.preventDefault();const name=$('#newFileName').value.trim();if(!name||state.files[name])return;state.files[name]='';state.open.push(name);state.active=name;$('#newFileDialog').close();loadEditor();persist();};
-$('#formatBtn').onclick=()=>{const type=ext(state.active);if(!['json','html','css','js','ts'].includes(type)){alert('A formatação está disponível para HTML, CSS, JavaScript, TypeScript e JSON.');return;}try{if(type==='json')editor.value=JSON.stringify(JSON.parse(editor.value),null,2);else editor.value=editor.value.replace(/>\s*</g,'>\n<').replace(/;\s*/g,';\n').replace(/\n{3,}/g,'\n\n');state.files[state.active]=editor.value;updateLines();persist();}catch(e){alert('Não foi possível formatar: verifique a sintaxe do arquivo.');}};
+$('#newFileForm').onsubmit=e=>{e.preventDefault();const name=$('#newFileName').value.trim();if(!/^[A-Za-z0-9_.-]+$/.test(name)||name==='.'||name==='..'){alert('Use um nome simples, sem espaços ou pastas.');return;}if(state.files[name]){alert('Já existe um arquivo com esse nome.');return;}state.files[name]='';state.open.push(name);state.active=name;$('#newFileDialog').close();loadEditor();persist();};
+$('#formatBtn').onclick=()=>{
+ if(ext(state.active)!=='json'){alert('A formatação automática segura está disponível atualmente para arquivos JSON. Nos outros arquivos, o NEXUS preserva seu código sem aplicar alterações arriscadas.');return;}
+ try{editor.value=JSON.stringify(JSON.parse(editor.value),null,2);state.files[state.active]=editor.value;updateLines();persist();}
+ catch(error){alert('JSON inválido: corrija a sintaxe antes de formatar.');}
+};
 $('#downloadBtn').onclick=()=>{const blob=new Blob([editor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=state.active;a.click();URL.revokeObjectURL(url);};
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({name:'MEU-PROJETO',files:state.files},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexus-projeto.json';a.click();URL.revokeObjectURL(url);};
-$('#terminalForm').onsubmit=e=>{e.preventDefault();const input=$('#terminalInput'),cmd=input.value.trim(),out=$('#terminalOutput');const p=document.createElement('p');p.textContent='nexus ❯ '+cmd;out.append(p);const result=document.createElement('p');const parts=cmd.split(' ');if(cmd==='help')result.textContent='Comandos: help, ls, pwd, cat nome, clear, run';else if(cmd==='ls')result.textContent=Object.keys(state.files).join('   ');else if(cmd==='pwd')result.textContent='/workspace';else if(parts[0]==='cat')result.textContent=state.files[parts[1]]??'Arquivo não encontrado.';else if(cmd==='clear'){out.innerHTML='';input.value='';return;}else if(cmd==='run'){runPreview();result.textContent='Pré-visualização atualizada. Abra a aba Pré-visualização.';}else result.textContent='Comando não reconhecido. Digite help.';out.append(result);input.value='';out.scrollTop=out.scrollHeight;};
+$('#terminalForm').onsubmit=e=>{e.preventDefault();const input=$('#terminalInput'),cmd=input.value.trim(),out=$('#terminalOutput');const p=document.createElement('p');p.textContent='nexus ❯ '+cmd;out.append(p);const result=document.createElement('p');const parts=cmd.split(' ');if(cmd==='help')result.textContent='Comandos: help, ls, pwd, cat nome, clear, run';else if(cmd==='ls')result.textContent=Object.keys(state.files).join('   ');else if(cmd==='pwd')result.textContent='/workspace';else if(parts[0]==='cat')result.textContent=state.files[parts[1]]??'Arquivo não encontrado.';else if(cmd==='clear'){out.innerHTML='';input.value='';return;}else if(cmd==='run'){showPanel('preview');if(ext(state.active)==='py')runPython();result.textContent='Execução solicitada. Confira o painel de visualização.';}else result.textContent='Comando não reconhecido. Digite help.';out.append(result);input.value='';out.scrollTop=out.scrollHeight;};
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#installBtn').hidden=false;});$('#installBtn').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#installBtn').hidden=true;};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 function findMatches(){const term=$('#findInput').value;if(!term){$('#findCount').textContent='0 resultados';return [];}const text=editor.value.toLowerCase(),needle=term.toLowerCase(),matches=[];let from=0;while((from=text.indexOf(needle,from))!==-1){matches.push(from);from+=needle.length;}$('#findCount').textContent=matches.length+' resultado(s)';return matches;}
