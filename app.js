@@ -57,6 +57,49 @@ editor.addEventListener('scroll',()=>{$('#lineNumbers').scrollTop=editor.scrollT
 function insertAtCursor(value){const start=editor.selectionStart,end=editor.selectionEnd;editor.setRangeText(value,start,end,'end');editor.dispatchEvent(new Event('input'));}
 function indentSelection(){const start=editor.selectionStart,end=editor.selectionEnd;const before=editor.value.slice(0,start);const lineStart=before.lastIndexOf('\n')+1;const selected=editor.value.slice(lineStart,end);const lines=selected.split('\n').map(line=>'  '+line);const replacement=lines.join('\n');editor.setRangeText(replacement,lineStart,end,'select');editor.selectionStart=lineStart;editor.selectionEnd=lineStart+replacement.length;editor.dispatchEvent(new Event('input'));}
 
+function smartEnter(){
+ const start=editor.selectionStart,end=editor.selectionEnd,value=editor.value;
+ const lineStart=value.lastIndexOf('\n',start-1)+1;
+ const lineEnd=value.indexOf('\n',start)===-1?value.length:value.indexOf('\n',start);
+ const line=value.slice(lineStart,lineEnd);
+ const indent=(line.match(/^\s*/)||[''])[0];
+ const before=value.slice(lineStart,start).trimEnd();
+ const after=value.slice(end).trimStart();
+ const opens=/[({\[]$/.test(before);
+ const closes=/^[)}\]]/.test(after);
+ const inner=indent+(opens?'  ':'');
+ const insertion=closes&&opens?'\n'+inner+'\n'+indent:'\n'+inner;
+ editor.setRangeText(insertion,start,end,'end');
+ if(closes&&opens)editor.selectionStart=editor.selectionEnd-('\n'+indent).length;
+ editor.dispatchEvent(new Event('input'));
+}
+function duplicateCurrentLine(){
+ const value=editor.value,start=editor.selectionStart;
+ const lineStart=value.lastIndexOf('\n',start-1)+1;
+ const found=value.indexOf('\n',start);
+ const lineEnd=found===-1?value.length:found;
+ const line=value.slice(lineStart,lineEnd);
+ const insertAt=lineEnd;
+ const addition='\n'+line;
+ editor.setRangeText(addition,insertAt,insertAt,'end');
+ editor.setSelectionRange(lineStart+line.length+1,lineStart+line.length+1);
+ editor.dispatchEvent(new Event('input'));
+}
+function toggleLineComment(){
+ const kind=ext(state.active),prefix=kind==='py'?'# ':['js','ts','css'].includes(kind)?'// ':null;
+ if(!prefix){return;}
+ const start=editor.selectionStart,end=editor.selectionEnd,value=editor.value;
+ const first=value.lastIndexOf('\n',start-1)+1;
+ const lastBreak=value.indexOf('\n',end);
+ const last=lastBreak===-1?value.length:lastBreak;
+ const block=value.slice(first,last),lines=block.split('\n');
+ const nonEmpty=lines.filter(line=>line.trim());
+ const remove=nonEmpty.length>0&&nonEmpty.every(line=>line.trimStart().startsWith(prefix.trim()));
+ const updated=lines.map(line=>remove?line.replace(new RegExp('^(\\s*)'+(prefix.trim()==='#'?'#':'//')+' ?'),'$1'):line.trim()?line.replace(/^(\s*)/,'$1'+prefix):line).join('\n');
+ editor.setRangeText(updated,first,last,'select');
+ editor.dispatchEvent(new Event('input'));
+}
+
 const completionSets={
  js:['console','document','window','Array','Object','Math','JSON','Promise','fetch','setTimeout','addEventListener','querySelector','getElementById','map','filter','reduce','forEach','length','innerHTML','textContent','function','const','let','return','if','else','for','while','class','async','await','try','catch'],
  ts:['console','document','window','Array','Object','Math','JSON','Promise','fetch','string','number','boolean','interface','type','enum','public','private','readonly','function','const','let','return','if','else','class','async','await'],
@@ -106,6 +149,9 @@ function moveCompletion(direction){
 }
 
 editor.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateCurrentLine();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key==='/'){e.preventDefault();toggleLineComment();return;}
+  if(e.key==='Enter'&&!completionItems.length){e.preventDefault();smartEnter();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='Space'){e.preventDefault();showCompletions();return;}
   if(completionItems.length&&e.key==='ArrowDown'){e.preventDefault();moveCompletion(1);return;}
   if(completionItems.length&&e.key==='ArrowUp'){e.preventDefault();moveCompletion(-1);return;}
