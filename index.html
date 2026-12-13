@@ -80,10 +80,10 @@
   </div>
   <dialog id="newFileDialog" class="dialog">
     <form method="dialog" id="newFileForm">
-      <div class="dialog-title">Criar arquivo <button class="tiny-btn" value="cancel">×</button></div>
+      <div class="dialog-title">Criar arquivo <button type="button" class="tiny-btn" id="closeNewFileDialog" aria-label="Fechar">×</button></div>
       <label for="newFileName">Nome do arquivo</label>
       <input id="newFileName" placeholder="ex: app.js" required>
-      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancelar</button><button class="btn btn-primary" id="createFileConfirm" value="default">Criar arquivo</button></div>
+      <div class="dialog-actions"><button type="button" class="btn btn-quiet" id="cancelNewFileBtn">Cancelar</button><button class="btn btn-primary" id="createFileConfirm" value="default">Criar arquivo</button></div>
     </form>
   </dialog>
   <script type="module" src="app.js"></script>
