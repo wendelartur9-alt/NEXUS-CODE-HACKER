@@ -56,6 +56,12 @@
         </div>
         <section class="preview-panel" id="previewPanel" hidden>
           <div class="preview-head"><span>PRÉ-VISUALIZAÇÃO AO VIVO</span><button class="mini-action" id="refreshPreview">↻ Atualizar</button></div>
+          <section id="pythonRunner" class="python-runner" hidden>
+            <div class="python-runner-head"><div><strong>PYTHON RUNTIME</strong><span id="pythonFileLabel">main.py</span></div><button class="btn btn-primary" id="runPythonBtn" type="button">▶ Executar Python</button></div>
+            <div class="python-output-label">SAÍDA DO PROGRAMA</div>
+            <pre id="pythonOutput" class="python-output" aria-live="polite">Clique em “Executar Python” para iniciar.</pre>
+            <p class="python-note">O Python é executado no navegador com Pyodide. A primeira execução precisa baixar o ambiente pela internet. O comando input() ainda não possui entrada interativa.</p>
+          </section>
           <iframe id="previewFrame" title="Pré-visualização do projeto" sandbox="allow-scripts"></iframe>
         </section>
         <section class="terminal-panel" id="terminalPanel" hidden>
