@@ -175,11 +175,41 @@ editor.addEventListener('keydown',e=>{
   if(pairs[e.key]&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&editor.selectionStart===editor.selectionEnd){e.preventDefault();const close=pairs[e.key];insertAtCursor(e.key+close);editor.selectionStart=editor.selectionEnd-1;}
 });
 editor.addEventListener('keyup',()=>{const before=editor.value.slice(0,editor.selectionStart).split('\n');$('#cursorInfo').textContent='Ln '+before.length+', Col '+(before.at(-1).length+1);});
-function showPanel(panel){state.panel=panel;$('#editorPanel').hidden=panel!=='editor';$('#previewPanel').hidden=panel!=='preview';$('#terminalPanel').hidden=panel!=='terminal';document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='preview')runPreview();}
+function showPanel(panel){state.panel=panel;$('#editorPanel').hidden=panel!=='editor';$('#previewPanel').hidden=panel!=='preview';$('#terminalPanel').hidden=panel!=='terminal';document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='preview')runPreview();persist();}
 document.querySelectorAll('.tool-link').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
-function runPreview(){const html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';const css=state.files['style.css']||'';const js=state.files['script.js']||'';const doc=html.replace('</head>','<style>'+css.replace(/<\/style/gi,'')+'</style></head>').replace('</body>','<script>'+js.replace(/<\/script/gi,'')+'<\\/script></body>');$('#previewFrame').srcdoc=doc;}
+let pyodidePromise=null;
+async function runPython(){
+ const output=$('#pythonOutput'),button=$('#runPythonBtn'),code=state.files[state.active]||'';
+ output.textContent='Iniciando ambiente Python no navegador...';button.disabled=true;
+ try{
+  if(!pyodidePromise){
+   pyodidePromise=import('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs')
+    .then(module=>module.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'}))
+    .catch(error=>{pyodidePromise=null;throw error;});
+  }
+  const runtime=await pyodidePromise;
+  runtime.runPython('import sys, io\\n_nexus_output = io.StringIO()\\nsys.stdout = _nexus_output\\nsys.stderr = _nexus_output');
+  await runtime.runPythonAsync(code);
+  const result=runtime.runPython('_nexus_output.getvalue()');
+  output.textContent=result||'Programa finalizado sem imprimir resultados.';
+ }catch(error){
+  output.textContent='Erro ao executar Python:\\n'+(error?.message||String(error));
+ }finally{button.disabled=false;}
+}
+function runPreview(){
+ const isPython=ext(state.active)==='py';
+ $('#pythonRunner').hidden=!isPython;
+ $('#previewFrame').hidden=isPython;
+ $('#previewFrame').title=isPython?'Pré-visualização HTML':'Pré-visualização do projeto';
+ if(isPython){$('#pythonFileLabel').textContent=state.active;return;}
+ const html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';
+ const css=state.files['style.css']||'',js=state.files['script.js']||'';
+ const doc=html.replace('</head>','<style>'+css.replace(/<\\/style/gi,'')+'</style></head>').replace('</body>','<script>'+js.replace(/<\\/script/gi,'')+'<\\/script></body>');
+ $('#previewFrame').srcdoc=doc;
+}
 $('#runBtn').onclick=()=>{showPanel('preview');};
 $('#refreshPreview').onclick=runPreview;
+$('#runPythonBtn').onclick=runPython;
 $('#newFileBtn').onclick=()=>{$('#newFileName').value='';$('#newFileDialog').showModal();$('#newFileName').focus();};
 $('#newFileForm').onsubmit=e=>{e.preventDefault();const name=$('#newFileName').value.trim();if(!name||state.files[name])return;state.files[name]='';state.open.push(name);state.active=name;$('#newFileDialog').close();loadEditor();persist();};
 $('#formatBtn').onclick=()=>{const type=ext(state.active);if(!['json','html','css','js','ts'].includes(type)){alert('A formatação está disponível para HTML, CSS, JavaScript, TypeScript e JSON.');return;}try{if(type==='json')editor.value=JSON.stringify(JSON.parse(editor.value),null,2);else editor.value=editor.value.replace(/>\s*</g,'>\n<').replace(/;\s*/g,';\n').replace(/\n{3,}/g,'\n\n');state.files[state.active]=editor.value;updateLines();persist();}catch(e){alert('Não foi possível formatar: verifique a sintaxe do arquivo.');}};
