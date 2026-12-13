@@ -409,13 +409,15 @@ function runPreview(){
  if(!/<html[\s>]/i.test(html))html='<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+html+'</body></html>';
  const safeCss=css.replace(/<\/style/gi,'<\\/style');
  const safeJs=js.replace(/<\/script/gi,'<\\/script');
- const bridgeScript='<script>window.addEventListener("error",function(e){parent.postMessage({source:"nexus-preview-error",type:"JavaScript",file:"script.js",line:e.lineno||null,message:e.message||"Erro JavaScript"},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({source:"nexus-preview-error",type:"Promise rejeitada",file:"script.js",line:null,message:String(e.reason&&e.reason.message||e.reason||"Promise rejeitada")},"*")});</script>';
+ const bridgeScript='<script>window.addEventListener("error",function(e){parent.postMessage({source:"nexus-preview-error",type:"JavaScript",file:"script.js",line:e.lineno?Math.max(1,e.lineno-__NEXUS_SCRIPT_OFFSET__):null,message:e.message||"Erro JavaScript"},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({source:"nexus-preview-error",type:"Promise rejeitada",file:"script.js",line:null,message:String(e.reason&&e.reason.message||e.reason||"Promise rejeitada")},"*")});</script>';
  const styleTag='<style>'+safeCss+'</style>',scriptTag='<script>'+safeJs+'</script>';
  if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,bridgeScript+styleTag+'</head>');
  else html=html.replace(/<html([^>]*)>/i,'<html$1><head>'+bridgeScript+styleTag+'</head>');
  if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,scriptTag+'</body>');
  else if(/<\/html>/i.test(html))html=html.replace(/<\/html>/i,scriptTag+'</html>');
  else html+=scriptTag;
+ const scriptLineOffset=(html.slice(0,html.lastIndexOf(scriptTag)).match(/\n/g)||[]).length;
+ html=html.replace('__NEXUS_SCRIPT_OFFSET__',String(scriptLineOffset));
  $('#previewFrame').srcdoc=html;
 }
 $('#runBtn').onclick=()=>{showPanel('preview');if(ext(state.active)==='py')runPython();};
