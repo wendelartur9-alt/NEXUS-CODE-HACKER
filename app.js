@@ -25,13 +25,13 @@ function initMatrixRain(){
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.width=width+'px';canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(112,Math.max(42,Math.floor(width/(window.innerWidth<700?9:13))));
+  const count=Math.min(180,Math.max(58,Math.floor(width/(window.innerWidth<700?6:8))));
   fragments=Array.from({length:count},()=>({
    x:Math.random()*width,y:Math.random()*height,
-   speed:.35+Math.random()*1.65,drift:(Math.random()-.5)*.38,
-   alpha:.12+Math.random()*.42,size:9+Math.random()*6,
+   speed:.45+Math.random()*1.8,drift:(Math.random()-.5)*.48,
+   alpha:.16+Math.random()*.42,size:9+Math.random()*7,
    text:glyphs[Math.floor(Math.random()*glyphs.length)],
-   tail:1+Math.floor(Math.random()*3)
+   tail:1+Math.floor(Math.random()*4)
   }));
   draw();
  }
@@ -56,7 +56,7 @@ function initMatrixRain(){
     if(f.y>height+36||f.x<-60||f.x>width+60){
      f.y=-Math.random()*height*.35;f.x=Math.random()*width;
      f.text=glyphs[Math.floor(Math.random()*glyphs.length)];
-     f.speed=.35+Math.random()*1.65;f.alpha=.12+Math.random()*.42;
+     f.speed=.45+Math.random()*1.8;f.alpha=.16+Math.random()*.42;
     }
    });
    draw();
