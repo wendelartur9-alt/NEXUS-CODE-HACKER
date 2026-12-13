@@ -1,4 +1,4 @@
-const CACHE='nexus-shell-v6';
+const CACHE='nexus-shell-v7';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./editor-engine.js','./manifest.webmanifest','./assets/icon.svg'];
 
 self.addEventListener('install',event=>{
