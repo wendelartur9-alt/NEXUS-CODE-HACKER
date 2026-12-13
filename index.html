@@ -43,8 +43,9 @@
         <div class="tabbar" id="tabbar"></div>
         <div class="editor-toolbar">
           <div class="breadcrumb"><span>workspace</span><b>/</b><strong id="currentPath">index.html</strong></div>
-          <div class="editor-tools"><span id="languageLabel">HTML</span><button class="mini-action" id="formatBtn" title="Formatar código">⌁ Formatar</button><button class="mini-action" id="downloadBtn" title="Baixar arquivo">↓ Baixar</button></div>
+          <div class="editor-tools"><span id="languageLabel">HTML</span><button class="mini-action" id="findBtn" title="Localizar (Ctrl+F)">⌕ Localizar</button><button class="mini-action" id="formatBtn" title="Formatar código">⌁ Formatar</button><button class="mini-action" id="downloadBtn" title="Baixar arquivo">↓ Baixar</button></div>
         </div>
+        <div class="find-panel" id="findPanel" hidden><input id="findInput" placeholder="Localizar no arquivo..." aria-label="Texto para localizar"><span id="findCount">0 resultados</span><button class="mini-action" id="findPrev" title="Resultado anterior">↑</button><button class="mini-action" id="findNext" title="Próximo resultado">↓</button><button class="mini-action" id="findClose" title="Fechar">×</button></div>
         <div class="editor-area" id="editorPanel">
           <div class="line-numbers" id="lineNumbers">1</div>
           <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código" placeholder="Comece a escrever seu código..."></textarea>
