@@ -249,15 +249,13 @@ function toggleLineComment(){
   const remove=nonEmpty.every(line=>line.trimStart().startsWith(openMark)&&line.trimEnd().endsWith(closeMark));
   updated=lines.map(line=>{
    if(!line.trim())return line;
-   const indent=(line.match(/^\\s*/)||[''])[0],body=line.slice(indent.length);
+   const indent=(line.match(/^\s*/)||[''])[0],body=line.slice(indent.length);
    return remove?indent+body.slice(open.length,body.length-close.length):indent+open+body+close;
   }).join('\n');
  }
  editor.setRangeText(updated,first,last,'select');
  editor.dispatchEvent(new Event('input'));
 }
-
-const completionSets=}
 
 const completionSets={
  js:['console','document','window','Array','Object','Math','JSON','Promise','fetch','setTimeout','addEventListener','querySelector','getElementById','map','filter','reduce','forEach','length','innerHTML','textContent','function','const','let','return','if','else','for','while','class','async','await','try','catch'],
