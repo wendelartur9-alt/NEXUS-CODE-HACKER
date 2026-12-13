@@ -217,7 +217,7 @@ function smartEnter(){
  const inner=indent+(opens?'  ':'');
  const insertion=closes&&opens?'\n'+inner+'\n'+indent:'\n'+inner;
  editor.setRangeText(insertion,start,end,'end');
- if(closes&&opens)editor.selectionStart=editor.selectionEnd-('\n'+indent).length;
+ if(closes&&opens){const caret=editor.selectionEnd-('\n'+indent).length;editor.setSelectionRange(caret,caret);}
  editor.dispatchEvent(new Event('input'));
 }
 function duplicateCurrentLine(){
