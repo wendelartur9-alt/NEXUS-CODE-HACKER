@@ -53,7 +53,7 @@ export async function createCodeEditor(fallback,mount){
     const ext=(name.split('.').pop()||'').toLowerCase();
     if(ext==='html'||ext==='htm')return html.html();
     if(ext==='css')return css.css();
-    if(ext==='ts'||ext==='tsx')return js.javascript({typescript:true});
+    if(ext==='ts'||ext==='tsx')return js.javascript({typescript:true,jsx:ext==='tsx'});
     if(ext==='js'||ext==='jsx'||ext==='mjs')return js.javascript({jsx:ext==='jsx'});
     if(ext==='py')return python.python();
     if(ext==='json')return json.json();
@@ -92,6 +92,7 @@ export async function createCodeEditor(fallback,mount){
   }catch(error){
     console.warn('Falha ao iniciar CodeMirror; usando editor simples.',error);
     mount.hidden=true;
+    mount.parentElement?.classList.remove('codemirror-active');
     fallback.hidden=false;
     return fallback;
   }
