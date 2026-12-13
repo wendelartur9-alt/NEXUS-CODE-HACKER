@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = (path) => readFileSync(path, 'utf8');
+const app = read('app.js');
+const html = read('index.html');
+const engine = read('editor-engine.js');
+const css = read('styles.css');
+const sw = read('sw.js');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+
+function check(name, fn) {
+  fn();
+  console.log('PASS - ' + name);
+}
+
+check('Sintaxe do app.js', () => {
+  const source = app.replace(/^import\s+\{\s*createCodeEditor\s*\}\s+from\s+['"][^'"]+['"];\s*/m, '');
+  new vm.Script(source, { filename: 'app.js' });
+});
+
+check('Sintaxe do editor-engine.js', () => {
+  new vm.Script(engine.replace(/^export\s+async\s+function/m, 'async function'), { filename: 'editor-engine.js' });
+});
+
+check('Sintaxe do service worker', () => new vm.Script(sw, { filename: 'sw.js' }));
+
+check('Manifest PWA válido e ícones existentes', () => {
+  assert.equal(manifest.name, 'NEXUS CODE HACKER');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
+  for (const icon of manifest.icons) assert.ok(existsSync(icon.src), 'Ícone ausente: ' + icon.src);
+});
+
+check('IDs HTML únicos', () => {
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Há IDs repetidos no HTML');
+});
+
+check('Seletores de ID do app existem no HTML', () => {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+  const used = [...app.matchAll(/\$\('#([A-Za-z][\w-]*)'\)/g)].map((match) => match[1]);
+  const missing = [...new Set(used.filter((id) => !ids.has(id)))];
+  assert.deepEqual(missing, [], 'IDs usados e ausentes no HTML: ' + missing.join(', '));
+});
+
+check('Controles principais possuem ligação no app', () => {
+  const ids = ['installBtn', 'exportBtn', 'runBtn', 'newFileBtn', 'findBtn', 'formatBtn',
+    'downloadBtn', 'findPrev', 'findNext', 'findClose', 'refreshPreview', 'runPythonBtn',
+    'closeNewFileDialog', 'cancelNewFileBtn', 'terminalForm', 'newFileForm'];
+  for (const id of ids) {
+    assert.ok(html.includes('id="' + id + '"'), 'Controle ausente no HTML: ' + id);
+    assert.ok(app.includes(id), 'Controle sem referência no app.js: ' + id);
+  }
+});
+
+check('Linguagens da barra rápida estão presentes', () => {
+  for (const lang of ['html', 'css', 'js', 'ts', 'py', 'json', 'md']) {
+    assert.ok(html.includes('data-language="' + lang + '"'), 'Linguagem ausente: ' + lang);
+    assert.ok(app.includes(" " + lang + ":[" ) || app.includes(lang + ":new Set") || app.includes(" " + lang + ":new Set"),
+      'Configuração de linguagem ausente: ' + lang);
+  }
+});
+
+check('Arquivos locais do service worker existem', () => {
+  const assets = ['./index.html', './styles.css', './app.js', './editor-engine.js', './manifest.webmanifest', './assets/icon.svg'];
+  for (const asset of assets) {
+    assert.ok(sw.includes("'" + asset + "'"), 'Recurso não listado no cache: ' + asset);
+    assert.ok(existsSync(asset.replace(/^\.\//, '')), 'Recurso local ausente: ' + asset);
+  }
+});
+
+check('CSS tem chaves balanceadas', () => {
+  let depth = 0;
+  let quote = '';
+  let comment = false;
+  let escaped = false;
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i], next = css[i + 1];
+    if (comment) {
+      if (ch === '*' && next === '/') { comment = false; i++; }
+      continue;
+    }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '/' && next === '*') { comment = true; i++; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === '{') depth++;
+    if (ch === '}') depth--;
+    assert.ok(depth >= 0, 'Chave de fechamento sem abertura');
+  }
+  assert.equal(depth, 0, 'Chaves CSS não balanceadas');
+  assert.equal(comment, false, 'Comentário CSS não fechado');
+});
+
+const highlightSource = app.slice(app.indexOf('const keywordSets='), app.indexOf('function updateHighlight'));
+const highlightContext = { state: { active: 'main.py' }, ext: (name) => name.split('.').pop() };
+vm.createContext(highlightContext);
+vm.runInContext(highlightSource + '\nglobalThis.__highlight = highlightCode;', highlightContext);
+
+check('Realce Python diferencia divisão inteira e comentários', () => {
+  highlightContext.state.active = 'main.py';
+  const result = highlightContext.__highlight('resultado = 10 // 3\n# comentário');
+  assert.ok(result.includes('tok-operator'));
+  assert.ok(result.includes('tok-comment'));
+});
+
+check('Realce CSS não colore hexadecimal como comentário', () => {
+  highlightContext.state.active = 'style.css';
+  const result = highlightContext.__highlight('color: #ffffff; /* comentário */');
+  assert.ok(!result.includes('tok-comment">#ffffff'));
+  assert.ok(result.includes('tok-comment'));
+});
+
+check('Realce JavaScript reconhece comentários de linha', () => {
+  highlightContext.state.active = 'script.js';
+  assert.ok(highlightContext.__highlight('const x = 1; // comentário').includes('tok-comment'));
+});
+
+const toggleSource = app.slice(app.indexOf('function toggleLineComment'), app.indexOf('const completionSets'));
+function testToggle(kind, source, expected) {
+  const editor = {
+    value: source, selectionStart: 0, selectionEnd: 0,
+    setRangeText(text, start, end) {
+      this.value = this.value.slice(0, start) + text + this.value.slice(end);
+      this.selectionStart = start;
+      this.selectionEnd = start + text.length;
+    },
+    dispatchEvent() {}
+  };
+  const context = { state: { active: 'sample.' + kind }, editor,
+    ext: (name) => name.split('.').pop(), Event: class {} };
+  vm.createContext(context);
+  vm.runInContext(toggleSource + '\nglobalThis.__toggle = toggleLineComment;', context);
+  context.__toggle();
+  assert.equal(editor.value, expected);
+  context.__toggle();
+  assert.equal(editor.value, source, 'O segundo acionamento não desfez o comentário');
+}
+
+check('Atalho de comentário CSS', () => testToggle('css', 'color: red;', '/* color: red; */'));
+check('Atalho de comentário HTML', () => testToggle('html', '<h1>Oi</h1>', '<!-- <h1>Oi</h1> -->'));
+check('Atalho de comentário JavaScript', () => testToggle('js', 'const x = 1;', '// const x = 1;'));
+check('Atalho de comentário Python', () => testToggle('py', 'valor = 2', '# valor = 2'));
+
+check('Arquivos TypeScript, JSON e Markdown não são enviados ao executor errado', () => {
+  assert.ok(app.includes("canPreview=isPython||isHtml||isCss||isJs"));
+  assert.ok(app.includes('Execução não disponível'));
+});
+
+console.log('\nValidação concluída: todos os testes passaram.');
