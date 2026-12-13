@@ -6,7 +6,8 @@ Ambiente de desenvolvimento web local, com interface escura e detalhes verde-neo
 Abra `index.html diretamente no navegador para conhecer a interface. Para testar os recursos PWA e o Service Worker, publique em um servidor HTTPS (por exemplo, GitHub Pages ou Netlify).
 
 ## Recursos desta primeira versão
-- Editor local com abas, numeração de linhas, indentação e fechamento automático de delimitadores.\n- Realce de sintaxe neon: variáveis/funções em verde, palavras-chave em azul e operadores em roxo; textos e números preservados em tom claro.\n- Busca de texto no arquivo com navegação entre resultados.\n- Atalhos: Ctrl+S para salvar, Ctrl+F para localizar e Ctrl+Enter para abrir a pré-visualização.
+- Editor local com abas, numeração de linhas, indentação e fechamento automático de delimitadores.\n- Realce de sintaxe neon: variáveis/funções em verde, palavras-chave em azul e operadores em roxo; textos e números preservados em tom claro.\n- Busca de texto no arquivo com navegação entre resultados.
+- Autocomplete básico por linguagem com Ctrl+Espaço, setas, Enter ou Tab.\n- Atalhos: Ctrl+S para salvar, Ctrl+F para localizar e Ctrl+Enter para abrir a pré-visualização.
 - Arquivos HTML, CSS, JavaScript e outros formatos de texto.
 - Salvamento automático no armazenamento local do navegador.
 - Pré-visualização de HTML com CSS e JavaScript.
