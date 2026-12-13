@@ -23,4 +23,4 @@ A primeira abertura pode precisar de internet para carregar CodeMirror e a prime
 A formatação automática está limitada a JSON para evitar alterações perigosas no código de outras linguagens.
 
 ## Privacidade
-Os arquivos do projeto são guardados no armazenamento local do navegador. CodeMirror e Pyodide são carregados de CDNs externos; o NEXUS não envia automaticamente os arquivos do projeto para esses serviços.
+Os arquivos do projeto são guardados no armazenamento local do navegador. CodeMirror e Pyodide são carregados de CDNs externos, e as fontes visuais podem vir do Google Fonts; o NEXUS não envia automaticamente os arquivos do projeto para esses serviços.
