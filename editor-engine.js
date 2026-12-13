@@ -35,6 +35,7 @@ export async function createCodeEditor(fallback,mount){
   const neon=HighlightStyle.define([
     {tag:[tags.keyword,tags.controlKeyword,tags.moduleKeyword],color:'#39B8FF'},
     {tag:[tags.variableName,tags.definition(tags.variableName),tags.function(tags.variableName),tags.propertyName],color:'#B6FF45'},
+    {tag:[tags.string,tags.number,tags.bool,tags.null,tags.atom],color:'#D5E3D9'},
     {tag:[tags.operator,tags.arithmeticOperator,tags.compareOperator,tags.logicOperator],color:'#B58AFF'}
   ]);
   const theme=EditorView.theme({
