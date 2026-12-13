@@ -13,7 +13,7 @@ const keywordSets={
 function escapeCode(value){return value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function highlightCode(source){
  const kind=ext(state.active),keywords=keywordSets[kind]||keywordSets.js;
- const token=/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\`(?:\\.|[^\`\\])*\`|<\/?[\w:-]+|@[a-zA-Z-]+|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|[A-Za-z_$][\w$-]*|===|!==|=>|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|\/=|&&|\|\||\?\?|\*\*|[+\-*\/%=<>!&|^~?:]+/g;
+ const token=/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\`(?:\\.|[^\`\\])*\`|<\/?[\w:-]+|@[a-zA-Z-]+|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|[A-Za-z_$][\w$-]*|===|!==|=>|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|\/=|&&|\|\||\?\?|\*\*|[+\-*\/%=<>!&|^~?:]+/g;
  let output='',last=0,match;
  while((match=token.exec(source))!==null){
   output+=escapeCode(source.slice(last,match.index));
@@ -31,7 +31,7 @@ function highlightCode(source){
    const call=/^\s*\(/.test(after);
    const cssProperty=kind==='css'&&/^\s*:/.test(after);
    const htmlAttribute=kind==='html'&&/<\/?[\w:-]+[^<>]*$/.test(before)&&/^\s*=/.test(after);
-   if(declaration||call||cssProperty||htmlAttribute)cls='tok-variable';
+   if(declaration||call||assignment||cssProperty||htmlAttribute)cls='tok-variable';
   }
   output+=cls?'<span class="'+cls+'">'+escapeCode(value)+'</span>':escapeCode(value);
   last=token.lastIndex;
