@@ -270,7 +270,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .workspace{height:auto;min-height:calc(100vh - 64px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(590px,1fr)}
  .sidebar{padding:9px 10px 7px;border-right:0;border-bottom:1px solid var(--line)}
  .sidebar>.side-heading{padding-bottom:6px}
- .project-label,.sidebar-bottom{display:none}
+ .project-label{display:none}
+ .sidebar-bottom{display:flex;gap:6px;margin-top:8px}
+ .sidebar-bottom .side-heading,.sidebar-bottom .storage-note{display:none}
+ .sidebar-bottom .tool-link{width:auto;flex:1;justify-content:center;gap:6px;padding:8px 5px;margin:0;font-size:9px}
+ .sidebar-bottom .tool-link span{width:auto}
  .file-list{flex-direction:row;gap:5px;overflow-x:auto;padding:0 0 2px}
  .file-item{width:auto;flex:0 0 auto;padding:8px 10px;font-size:10px}
  .main-panel{height:calc(100vh - 164px);min-height:590px;border:1px solid #1d3927;border-radius:9px}
@@ -305,8 +309,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 @media(max-width:390px){
  .brand-mark{width:32px;height:32px}
- .top-actions .btn-quiet{display:none}
- .top-actions .btn-primary{padding-inline:10px}
+ .top-actions .btn-quiet{padding:7px 6px;font-size:8px}
+ .top-actions .btn-primary{padding-inline:9px}
  .editor-tools{flex-wrap:wrap}
  .statusbar{gap:5px;font-size:7px}
 }
