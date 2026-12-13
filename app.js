@@ -115,7 +115,7 @@ function highlightCode(source){
   output+=escapeCode(source.slice(last,match.index));
   const value=match[0],before=source.slice(0,match.index),after=source.slice(match.index+value.length);
   let cls='';
-  if(value.startsWith('<!--')||value.startsWith('/*')||value.startsWith('//')||value.startsWith('#'))cls='tok-comment';
+  if(value.startsWith('<!--')||value.startsWith('/*')||((kind!=='py'&&kind!=='css')&&value.startsWith('//'))||(kind==='py'&&value.startsWith('#')))cls='tok-comment';
   else if(/^["'\`]/.test(value))cls='tok-plain';
   else if(/^<\/?[\w:-]+$/.test(value))cls='tok-keyword';
   else if(/^@/.test(value)&&kind==='css')cls='tok-keyword';
