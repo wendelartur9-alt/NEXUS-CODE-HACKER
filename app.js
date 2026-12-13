@@ -424,7 +424,7 @@ function runPreview(){
  const canPreview=isPython||isHtml||isCss||isJs;
  $('#pythonRunner').hidden=!isPython;$('#previewFrame').hidden=isPython||!canPreview;
  $('#previewFrame').title=isPython?'Executor Python':'Pré-visualização do projeto';
- if(isPython){$('#pythonFileLabel').textContent=state.active;return;}
+ if(isPython){$('#pythonFileLabel').textContent=state.active;clearDiagnostics('Arquivo Python selecionado. Clique em Executar Python para analisar o código.');return;}
  if(!canPreview){
   clearDiagnostics('Esta linguagem pode ser editada, mas não executada nesta versão.');
   addDiagnostic({type:'Execução não disponível',file:state.active,message:'O NEXUS executa Python e projetos HTML, CSS e JavaScript. Este arquivo pode ser editado, mas não executado diretamente.',solution:'Abra um arquivo HTML, CSS ou JavaScript para testar a pré-visualização. Para Python, selecione main.py. TypeScript, JSON e Markdown permanecem disponíveis para edição.'});
@@ -439,10 +439,11 @@ function runPreview(){
  if(!/<html[\s>]/i.test(html))html='<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+html+'</body></html>';
  const safeCss=css.replace(/<\/style/gi,'<\\/style');
  const safeJs=js.replace(/<\/script/gi,'<\\/script');
- const bridgeScript='<script>window.addEventListener("error",function(e){parent.postMessage({source:"nexus-preview-error",type:"JavaScript",file:"script.js",line:e.lineno?Math.max(1,e.lineno-__NEXUS_SCRIPT_OFFSET__):null,message:e.message||"Erro JavaScript"},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({source:"nexus-preview-error",type:"Promise rejeitada",file:"script.js",line:null,message:String(e.reason&&e.reason.message||e.reason||"Promise rejeitada")},"*")});</script>';
+ const bridgeScript='<script>window.addEventListener("error",function(e){parent.postMessage({source:"nexus-preview-error",type:"JavaScript",file:__NEXUS_FILE__,line:e.lineno?Math.max(1,e.lineno-__NEXUS_SCRIPT_OFFSET__):null,message:e.message||"Erro JavaScript"},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({source:"nexus-preview-error",type:"Promise rejeitada",file:__NEXUS_FILE__,line:null,message:String(e.reason&&e.reason.message||e.reason||"Promise rejeitada")},"*")});</script>';
+ const diagnosticBridge=bridgeScript.replace('__NEXUS_FILE__',JSON.stringify(jsFile));
  const styleTag='<style>'+safeCss+'</style>',scriptTag='<script>'+safeJs+'</script>';
- if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,bridgeScript+styleTag+'</head>');
- else html=html.replace(/<html([^>]*)>/i,'<html$1><head>'+bridgeScript+styleTag+'</head>');
+ if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,diagnosticBridge+styleTag+'</head>');
+ else html=html.replace(/<html([^>]*)>/i,'<html$1><head>'+diagnosticBridge+styleTag+'</head>');
  if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,scriptTag+'</body>');
  else if(/<\/html>/i.test(html))html=html.replace(/<\/html>/i,scriptTag+'</html>');
  else html+=scriptTag;
