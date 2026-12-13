@@ -52,11 +52,65 @@ function renderTabs(){const bar=$('#tabbar');bar.innerHTML='';state.open.forEach
 function updateLines(){const n=editor.value.split('\n').length;$('#lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');updateHighlight();}
 function loadEditor(){editor.value=state.files[state.active]??'';$('#currentPath').textContent=state.active;$('#languageLabel').textContent=language(state.active);$('#fileInfo').textContent=language(state.active)+' · UTF-8';updateLines();renderFiles();renderTabs();}
 function openFile(name){if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();}
-editor.addEventListener('input',()=>{state.files[state.active]=editor.value;updateLines();persist();});
+editor.addEventListener('input',()=>{state.files[state.active]=editor.value;updateLines();persist();if(completionItems.length)closeCompletions();});
 editor.addEventListener('scroll',()=>{$('#lineNumbers').scrollTop=editor.scrollTop;updateHighlight();});
 function insertAtCursor(value){const start=editor.selectionStart,end=editor.selectionEnd;editor.setRangeText(value,start,end,'end');editor.dispatchEvent(new Event('input'));}
 function indentSelection(){const start=editor.selectionStart,end=editor.selectionEnd;const before=editor.value.slice(0,start);const lineStart=before.lastIndexOf('\n')+1;const selected=editor.value.slice(lineStart,end);const lines=selected.split('\n').map(line=>'  '+line);const replacement=lines.join('\n');editor.setRangeText(replacement,lineStart,end,'select');editor.selectionStart=lineStart;editor.selectionEnd=lineStart+replacement.length;editor.dispatchEvent(new Event('input'));}
+
+const completionSets={
+ js:['console','document','window','Array','Object','Math','JSON','Promise','fetch','setTimeout','addEventListener','querySelector','getElementById','map','filter','reduce','forEach','length','innerHTML','textContent','function','const','let','return','if','else','for','while','class','async','await','try','catch'],
+ ts:['console','document','window','Array','Object','Math','JSON','Promise','fetch','string','number','boolean','interface','type','enum','public','private','readonly','function','const','let','return','if','else','class','async','await'],
+ py:['print','input','len','range','str','int','float','list','dict','set','tuple','sum','min','max','sorted','enumerate','zip','open','self','def','class','return','if','elif','else','for','while','import','from','try','except','True','False','None'],
+ html:['html','head','body','title','meta','link','script','style','header','main','section','nav','div','span','h1','h2','p','a','img','button','form','input','label','ul','li'],
+ css:['display','position','relative','absolute','flex','grid','gap','margin','padding','width','height','color','background','border','border-radius','font-size','font-family','align-items','justify-content','transform','transition','hover','media']
+};
+let completionItems=[],completionIndex=0,completionStart=0,completionEnd=0;
+function closeCompletions(){const panel=$('#autocompletePanel');if(panel){panel.hidden=true;panel.innerHTML='';}completionItems=[];}
+function acceptCompletion(value){
+ const current=editor.value;
+ editor.setRangeText(value,completionStart,completionEnd,'end');
+ closeCompletions();
+ editor.dispatchEvent(new Event('input'));
+ editor.focus();
+}
+function showCompletions(){
+ const panel=$('#autocompletePanel');
+ const cursor=editor.selectionStart;
+ const left=editor.value.slice(0,cursor);
+ const match=left.match(/[A-Za-z_$][\\w$-]*$/);
+ const prefix=match?match[0]:'';
+ completionStart=cursor-prefix.length;completionEnd=cursor;
+ const kind=ext(state.active);
+ const pool=completionSets[kind]||completionSets.js;
+ completionItems=[...new Set(pool)].filter(item=>item.toLowerCase().startsWith(prefix.toLowerCase())&&item!==prefix).slice(0,9);
+ if(!completionItems.length){closeCompletions();return;}
+ completionIndex=0;panel.innerHTML='';
+ completionItems.forEach((item,index)=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='completion-item'+(index===0?' selected':'');
+  button.setAttribute('role','option');button.setAttribute('aria-selected',index===0?'true':'false');
+  const name=document.createElement('span');name.textContent=item;
+  const type=document.createElement('small');type.textContent=keywordSets[kind]?.has(item)?'palavra-chave':'sugestão';
+  button.append(name,type);button.addEventListener('mousedown',event=>event.preventDefault());
+  button.addEventListener('click',()=>acceptCompletion(item));panel.append(button);
+ });
+ panel.hidden=false;
+}
+function moveCompletion(direction){
+ if(!completionItems.length)return;
+ completionIndex=(completionIndex+direction+completionItems.length)%completionItems.length;
+ document.querySelectorAll('.completion-item').forEach((item,index)=>{
+  item.classList.toggle('selected',index===completionIndex);
+  item.setAttribute('aria-selected',index===completionIndex?'true':'false');
+ });
+}
+
 editor.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.code==='Space'){e.preventDefault();showCompletions();return;}
+  if(completionItems.length&&e.key==='ArrowDown'){e.preventDefault();moveCompletion(1);return;}
+  if(completionItems.length&&e.key==='ArrowUp'){e.preventDefault();moveCompletion(-1);return;}
+  if(completionItems.length&&(e.key==='Enter'||e.key==='Tab')){e.preventDefault();acceptCompletion(completionItems[completionIndex]);return;}
+  if(completionItems.length&&e.key==='Escape'){e.preventDefault();closeCompletions();return;}
   if(e.key==='Tab'){e.preventDefault();if(editor.selectionStart!==editor.selectionEnd&&editor.value.slice(editor.selectionStart,editor.selectionEnd).includes('\n'))indentSelection();else insertAtCursor('  ');}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();persist();}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('#findPanel').hidden=false;$('#findInput').focus();$('#findInput').select();}
