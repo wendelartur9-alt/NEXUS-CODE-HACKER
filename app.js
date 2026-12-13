@@ -264,7 +264,9 @@ const completionSets={
  ts:['console','document','window','Array','Object','Math','JSON','Promise','fetch','string','number','boolean','interface','type','enum','public','private','readonly','function','const','let','return','if','else','class','async','await'],
  py:['print','input','len','range','str','int','float','list','dict','set','tuple','sum','min','max','sorted','enumerate','zip','open','self','def','class','return','if','elif','else','for','while','import','from','try','except','True','False','None'],
  html:['html','head','body','title','meta','link','script','style','header','main','section','nav','div','span','h1','h2','p','a','img','button','form','input','label','ul','li'],
- css:['display','position','relative','absolute','flex','grid','gap','margin','padding','width','height','color','background','border','border-radius','font-size','font-family','align-items','justify-content','transform','transition','hover','media']
+ css:['display','position','relative','absolute','flex','grid','gap','margin','padding','width','height','color','background','border','border-radius','font-size','font-family','align-items','justify-content','transform','transition','hover','media'],
+ json:['true','false','null','name','value','items','id','type','data','enabled'],
+ md:['title','heading','link','image','code','bold','italic','list','quote','table']
 };
 let completionItems=[],completionIndex=0,completionStart=0,completionEnd=0;
 function closeCompletions(){const panel=$('#autocompletePanel');if(panel){panel.hidden=true;panel.innerHTML='';}completionItems=[];}
@@ -418,7 +420,7 @@ async function runPython(){
  }finally{button.disabled=false;}
 }
 function runPreview(){
- const kind=ext(state.active),isPython=kind==='py',isHtml=['html','htm'].includes(kind),isCss=kind==='css',isJs=['js','jsx','mjs'].includes(kind);
+ const kind=ext(state.active),isPython=kind==='py',isHtml=['html','htm'].includes(kind),isCss=kind==='css',isJs=kind==='js';
  const canPreview=isPython||isHtml||isCss||isJs;
  $('#pythonRunner').hidden=!isPython;$('#previewFrame').hidden=isPython||!canPreview;
  $('#previewFrame').title=isPython?'Executor Python':'Pré-visualização do projeto';
