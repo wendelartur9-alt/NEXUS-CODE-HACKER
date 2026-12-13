@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b0a">
+  <meta name="description" content="NEXUS CODE HACKER — ambiente de desenvolvimento web local e instalável.">
+  <title>NEXUS CODE HACKER</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Nexus Code Hacker início">
+        <span class="brand-mark">N<span>×</span></span>
+        <span class="brand-copy"><strong>NEXUS</strong><small>CODE HACKER</small></span>
+      </a>
+      <div class="top-status"><span class="status-dot"></span> AMBIENTE LOCAL <span class="status-divider">/</span> <span id="saveStatus">Tudo salvo</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="installBtn" title="Instalar aplicativo" hidden>↓</button>
+        <button class="btn btn-quiet" id="exportBtn">Exportar projeto</button>
+        <button class="btn btn-primary" id="runBtn"><span>▶</span> Executar</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="side-heading"><span>EXPLORADOR</span><button class="tiny-btn" id="newFileBtn" title="Novo arquivo">＋</button></div>
+        <div class="project-label"><span class="folder-icon">▾</span><strong id="projectName">MEU-PROJETO</strong></div>
+        <div id="fileList" class="file-list"></div>
+        <div class="sidebar-bottom">
+          <div class="side-heading"><span>FERRAMENTAS</span></div>
+          <button class="tool-link active" data-panel="editor"><span>⌘</span> Editor</button>
+          <button class="tool-link" data-panel="preview"><span>◫</span> Pré-visualização</button>
+          <button class="tool-link" data-panel="terminal"><span>›_</span> Terminal</button>
+          <div class="storage-note"><span class="status-dot"></span> Armazenamento neste dispositivo</div>
+        </div>
+      </aside>
+
+      <section class="main-panel">
+        <div class="tabbar" id="tabbar"></div>
+        <div class="editor-toolbar">
+          <div class="breadcrumb"><span>workspace</span><b>/</b><strong id="currentPath">index.html</strong></div>
+          <div class="editor-tools"><span id="languageLabel">HTML</span><button class="mini-action" id="formatBtn" title="Formatar código">⌁ Formatar</button><button class="mini-action" id="downloadBtn" title="Baixar arquivo">↓ Baixar</button></div>
+        </div>
+        <div class="editor-area" id="editorPanel">
+          <div class="line-numbers" id="lineNumbers">1</div>
+          <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código" placeholder="Comece a escrever seu código..."></textarea>
+        </div>
+        <section class="preview-panel" id="previewPanel" hidden>
+          <div class="preview-head"><span>PRÉ-VISUALIZAÇÃO AO VIVO</span><button class="mini-action" id="refreshPreview">↻ Atualizar</button></div>
+          <iframe id="previewFrame" title="Pré-visualização do projeto" sandbox="allow-scripts"></iframe>
+        </section>
+        <section class="terminal-panel" id="terminalPanel" hidden>
+          <div class="terminal-head">NEXUS TERMINAL <span>SIMULADO · COMANDOS LOCAIS</span></div>
+          <div id="terminalOutput" class="terminal-output"><p>Bem-vindo ao terminal do NEXUS.</p><p>Digite <b>help</b> para ver os comandos disponíveis.</p></div>
+          <form id="terminalForm" class="terminal-form"><span>nexus ❯</span><input id="terminalInput" autocomplete="off" spellcheck="false" aria-label="Comando do terminal"><button>Enviar</button></form>
+        </section>
+        <footer class="statusbar"><span>● NEXUS CORE</span><span id="cursorInfo">Ln 1, Col 1</span><span id="fileInfo">HTML · UTF-8</span><span>LOCAL</span></footer>
+      </section>
+    </main>
+  </div>
+  <dialog id="newFileDialog" class="dialog">
+    <form method="dialog" id="newFileForm">
+      <div class="dialog-title">Criar arquivo <button class="tiny-btn" value="cancel">×</button></div>
+      <label for="newFileName">Nome do arquivo</label>
+      <input id="newFileName" placeholder="ex: app.js" required>
+      <div class="dialog-actions"><button class="btn btn-quiet" value="cancel">Cancelar</button><button class="btn btn-primary" id="createFileConfirm" value="default">Criar arquivo</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
