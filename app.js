@@ -13,7 +13,17 @@ function loadEditor(){editor.value=state.files[state.active]??'';$('#currentPath
 function openFile(name){if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();}
 editor.addEventListener('input',()=>{state.files[state.active]=editor.value;updateLines();persist();});
 editor.addEventListener('scroll',()=>{$('#lineNumbers').scrollTop=editor.scrollTop;});
-editor.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=editor.selectionStart,b=editor.selectionEnd;editor.setRangeText('  ',a,b,'end');editor.dispatchEvent(new Event('input'));}if(e.key==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();persist();}});
+function insertAtCursor(value){const start=editor.selectionStart,end=editor.selectionEnd;editor.setRangeText(value,start,end,'end');editor.dispatchEvent(new Event('input'));}
+function indentSelection(){const start=editor.selectionStart,end=editor.selectionEnd;const before=editor.value.slice(0,start);const lineStart=before.lastIndexOf('\n')+1;const selected=editor.value.slice(lineStart,end);const lines=selected.split('\n').map(line=>'  '+line);const replacement=lines.join('\n');editor.setRangeText(replacement,lineStart,end,'select');editor.selectionStart=lineStart;editor.selectionEnd=lineStart+replacement.length;editor.dispatchEvent(new Event('input'));}
+editor.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();if(editor.selectionStart!==editor.selectionEnd&&editor.value.slice(editor.selectionStart,editor.selectionEnd).includes('\n'))indentSelection();else insertAtCursor('  ');}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();persist();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('#findPanel').hidden=false;$('#findInput').focus();$('#findInput').select();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();showPanel('preview');}
+  if(e.key==='Escape'&&!$('#findPanel').hidden){$('#findPanel').hidden=true;editor.focus();}
+  const pairs={'(':')','[':']','{':'}',"'":"'","\"":'"','`':'`'};
+  if(pairs[e.key]&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&editor.selectionStart===editor.selectionEnd){e.preventDefault();const close=pairs[e.key];insertAtCursor(e.key+close);editor.selectionStart=editor.selectionEnd-1;}
+});
 editor.addEventListener('keyup',()=>{const before=editor.value.slice(0,editor.selectionStart).split('\n');$('#cursorInfo').textContent='Ln '+before.length+', Col '+(before.at(-1).length+1);});
 function showPanel(panel){state.panel=panel;$('#editorPanel').hidden=panel!=='editor';$('#previewPanel').hidden=panel!=='preview';$('#terminalPanel').hidden=panel!=='terminal';document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='preview')runPreview();}
 document.querySelectorAll('.tool-link').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
