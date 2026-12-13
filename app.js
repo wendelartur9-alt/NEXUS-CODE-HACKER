@@ -42,8 +42,14 @@ function highlightCode(source){
 }
 function updateHighlight(){if(!highlightLayer)return;if(editor.isCodeMirror)return;highlightLayer.innerHTML=highlightCode(editor.value);highlightLayer.scrollTop=editor.scrollTop;highlightLayer.scrollLeft=editor.scrollLeft;}
 
-function persist(){try{localStorage.setItem('nexus-project-v1',JSON.stringify(state.files));$('#saveStatus').textContent='Salvo neste dispositivo';}catch(e){$('#saveStatus').textContent='Não foi possível salvar';}}
-try{const saved=JSON.parse(localStorage.getItem('nexus-project-v1')||'null');if(saved&&typeof saved==='object')state.files={...state.files,...saved};}catch(e){}
+const STORAGE_KEY='nexus-project-v2';
+function snapshot(){return {version:2,files:state.files,active:state.active,open:state.open,panel:state.panel,updatedAt:Date.now()};}
+function openDatabase(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível'));return;}const request=indexedDB.open('nexus-code-hacker',1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('projects'))db.createObjectStore('projects');};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+async function readBackup(){const db=await openDatabase();return new Promise((resolve,reject)=>{const request=db.transaction('projects','readonly').objectStore('projects').get('current');request.onsuccess=()=>{db.close();resolve(request.result||null);};request.onerror=()=>{db.close();reject(request.error);};});}
+async function writeBackup(data){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');tx.objectStore('projects').put(data,'current');tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+function applySnapshot(saved){if(!saved||typeof saved!=='object'||!saved.files||typeof saved.files!=='object')return;state.files={...state.files,...saved.files};const names=Object.keys(state.files);if(typeof saved.active==='string'&&names.includes(saved.active))state.active=saved.active;if(Array.isArray(saved.open))state.open=[...new Set(saved.open.filter(name=>names.includes(name)))];if(!state.open.length)state.open=[state.active];if(!state.open.includes(state.active))state.open.unshift(state.active);if(['editor','preview','terminal'].includes(saved.panel))state.panel=saved.panel;}
+function persist(){const data=snapshot();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));localStorage.setItem('nexus-project-v1',JSON.stringify(state.files));$('#saveStatus').textContent='Salvo neste dispositivo';}catch(e){$('#saveStatus').textContent='Backup local indisponível';}writeBackup(data).then(()=>{$('#saveStatus').textContent='Salvo com backup';}).catch(()=>{$('#saveStatus').textContent='Salvo localmente';});}
+async function restoreProject(){let local=null;try{local=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch(e){}if(!local){try{const legacy=JSON.parse(localStorage.getItem('nexus-project-v1')||'null');if(legacy)local={files:legacy};}catch(e){}}let backup=null;try{backup=await readBackup();}catch(e){}const saved=(backup&&(!local||Number(backup.updatedAt||0)>Number(local.updatedAt||0)))?backup:local;applySnapshot(saved);}
 function ext(name){return (name.split('.').pop()||'').toLowerCase()}
 function language(name){return ({html:'HTML',css:'CSS',js:'JAVASCRIPT',ts:'TYPESCRIPT',py:'PYTHON',json:'JSON',md:'MARKDOWN'})[ext(name)]||'TEXTO'}
 function icon(name){return ({html:'◇',css:'▧',js:'◈',ts:'◈',py:'◆',json:'{}',md:'▤'})[ext(name)]||'•'}
@@ -52,7 +58,9 @@ function renderTabs(){const bar=$('#tabbar');bar.innerHTML='';state.open.forEach
 function updateLines(){const n=editor.value.split('\n').length;$('#lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');if(!editor.isCodeMirror)updateHighlight();}
 function loadEditor(){editor.setLanguage?.(state.active);editor.value=state.files[state.active]??'';$('#currentPath').textContent=state.active;$('#languageLabel').textContent=language(state.active);$('#fileInfo').textContent=language(state.active)+' · UTF-8';updateLines();renderFiles();renderTabs();}
 function openFile(name){if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();}
-$('#languageSelect').addEventListener('change',e=>{const type=e.target.value;if(!type)return;const names={html:'index.html',css:'style.css',js:'script.js',ts:'app.ts',py:'main.py',json:'data.json',md:'README.md'};const name=names[type];if(!state.files[name])state.files[name]='';openFile(name);e.target.value='';});
+function selectLanguage(type){const names={html:'index.html',css:'style.css',js:'script.js',ts:'app.ts',py:'main.py',json:'data.json',md:'README.md'};const name=names[type];if(!name)return;if(!Object.prototype.hasOwnProperty.call(state.files,name))state.files[name]='';if(!state.open.includes(name))state.open.push(name);state.active=name;loadEditor();persist();document.querySelectorAll('[data-language]').forEach(button=>button.classList.toggle('active',button.dataset.language===type));}
+$('#languageSelect').addEventListener('change',e=>{if(e.target.value)selectLanguage(e.target.value);e.target.value='';});
+document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>selectLanguage(button.dataset.language)));
 editor.addEventListener('input',()=>{state.files[state.active]=editor.value;updateLines();persist();if(completionItems.length)closeCompletions();});
 editor.addEventListener('scroll',()=>{$('#lineNumbers').scrollTop=editor.scrollTop;updateHighlight();});
 function insertAtCursor(value){const start=editor.selectionStart,end=editor.selectionEnd;editor.setRangeText(value,start,end,'end');editor.dispatchEvent(new Event('input'));}
@@ -187,4 +195,6 @@ $('#findInput').addEventListener('input',()=>selectMatch(1,false,true));
 $('#findNext').onclick=()=>selectMatch(1,true);
 $('#findPrev').onclick=()=>selectMatch(-1,true);
 $('#findClose').onclick=()=>{$('#findPanel').hidden=true;editor.focus();};
-loadEditor();persist();
+async function initializeProject(){await restoreProject();loadEditor();showPanel(state.panel||'editor');document.querySelectorAll('[data-language]').forEach(button=>button.classList.toggle('active',button.dataset.language===ext(state.active)));persist();}
+window.addEventListener('beforeunload',()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(snapshot()));}catch(e){}});
+initializeProject();
