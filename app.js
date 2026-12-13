@@ -107,7 +107,9 @@ const keywordSets={
 function escapeCode(value){return value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function highlightCode(source){
  const kind=ext(state.active),keywords=keywordSets[kind]||keywordSets.js;
- const token=/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\`(?:\\.|[^\`\\])*\`|<\/?[\w:-]+|@[a-zA-Z-]+|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|[A-Za-z_$][\w$-]*|===|!==|=>|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|\/=|&&|\|\||\?\?|\*\*|[+\-*\/%=<>!&|^~?:]+/g;
+ const commentPattern=kind==='py'?'#[^\\n]*':kind==='css'?'\\/\\*[\\s\\S]*?\\*\\/':'<!--[\\s\\S]*?-->|\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*';
+ const tokenPattern=commentPattern+"|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`|<\\/?[\\w:-]+|@[a-zA-Z-]+|\\b(?:0x[\\da-fA-F]+|\\d+(?:\\.\\d+)?)\\b|[A-Za-z_$][\\w$-]*|===|!==|=>|==|!=|<=|>=|\\+\\+|--|\\+=|-=|\\*=|\\/=|&&|\\|\\||\\?\\?|\\*\\*|[+\\-*\\/%=<>!&|^~?:]+";
+ const token=new RegExp(tokenPattern,'g');
  let output='',last=0,match;
  while((match=token.exec(source))!==null){
   output+=escapeCode(source.slice(last,match.index));
