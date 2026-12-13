@@ -26,6 +26,7 @@ export async function createCodeEditor(fallback,mount){
     console.warn('CodeMirror 6 não carregou; usando editor simples.',error);
     return fallback;
   }
+  try{
   const {EditorView,basicSetup}=modules.core;
   const {Compartment,syntaxHighlighting,HighlightStyle}=modules.language;
   const {tags}=modules.highlight;
@@ -75,7 +76,7 @@ export async function createCodeEditor(fallback,mount){
     get scrollLeft(){return view.scrollDOM.scrollLeft;},set scrollLeft(v){view.scrollDOM.scrollLeft=v;},
     focus(){view.focus();},
     setLanguage(name){view.dispatch({effects:languageSlot.reconfigure(languageFor(name))});},
-    setSelectionRange(start,end){view.dispatch({selection:{anchor:start,head:end}});},
+    setSelectionRange(start,end){view.dispatch({selection:{anchor:start,head:end},scrollIntoView:true});},
     setRangeText(text,start=this.selectionStart,end=this.selectionEnd,mode='preserve'){
       const selection=mode==='select'?{anchor:start,head:start+text.length}:{anchor:start+text.length};
       view.dispatch({changes:{from:start,to:end,insert:String(text)},selection});
@@ -87,4 +88,10 @@ export async function createCodeEditor(fallback,mount){
   view.dom.addEventListener('keyup',event=>listeners.keyup.forEach(fn=>fn(event)),true);
   view.scrollDOM.addEventListener('scroll',event=>listeners.scroll.forEach(fn=>fn(event)));
   return adapter;
+  }catch(error){
+    console.warn('Falha ao iniciar CodeMirror; usando editor simples.',error);
+    mount.hidden=true;
+    fallback.hidden=false;
+    return fallback;
+  }
 }
