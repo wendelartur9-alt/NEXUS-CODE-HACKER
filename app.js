@@ -244,7 +244,7 @@ function toggleLineComment(){
  if(linePrefix){
   const marker=linePrefix.trim();
   const remove=nonEmpty.every(line=>line.trimStart().startsWith(marker));
-  updated=lines.map(line=>remove?line.replace(new RegExp('^(\\s*)'+(marker==='#'?'#':'//')+' ?'),'$1'):line.trim()?line.replace(/^(\\s*)/,'$1'+linePrefix):line).join('\n');
+  updated=lines.map(line=>remove?line.replace(new RegExp('^(\\s*)'+(marker==='#'?'#':'//')+' ?'),'$1'):line.trim()?line.replace(/^(\s*)/,'$1'+linePrefix):line).join('\n');
  }else{
   const [open,close]=blockPair;
   const openMark=open.trimEnd(),closeMark=close.trimStart();
