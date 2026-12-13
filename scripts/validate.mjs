@@ -147,6 +147,73 @@ check('Atalho de comentário HTML', () => testToggle('html', '<h1>Oi</h1>', '<!-
 check('Atalho de comentário JavaScript', () => testToggle('js', 'const x = 1;', '// const x = 1;'));
 check('Atalho de comentário Python', () => testToggle('py', 'valor = 2', '# valor = 2'));
 
+
+function fakeEditor(value, start, end) {
+  return {
+    value, selectionStart: start, selectionEnd: end,
+    setRangeText(text, from, to, mode) {
+      this.value = this.value.slice(0, from) + text + this.value.slice(to);
+      if (mode === 'select') {
+        this.selectionStart = from;
+        this.selectionEnd = from + text.length;
+      } else {
+        this.selectionStart = this.selectionEnd = from + text.length;
+      }
+    },
+    setSelectionRange(from, to) { this.selectionStart = from; this.selectionEnd = to; },
+    dispatchEvent() {}
+  };
+}
+
+check('Enter inteligente posiciona o cursor dentro das chaves', () => {
+  const editor = fakeEditor('if (x) {}', 8, 8);
+  const source = app.slice(app.indexOf('function smartEnter'), app.indexOf('function duplicateCurrentLine'));
+  new Function('editor', 'Event', source + ';return smartEnter;')(editor, class {})();
+  assert.equal(editor.value, 'if (x) {\n  \n}');
+  assert.equal(editor.selectionStart, editor.selectionEnd);
+  assert.equal(editor.selectionStart, 11);
+});
+
+check('Duplicar linha e indentar seleção', () => {
+  const duplicate = fakeEditor('foo\nbar', 1, 1);
+  const duplicateSource = app.slice(app.indexOf('function duplicateCurrentLine'), app.indexOf('function toggleLineComment'));
+  new Function('editor', 'Event', duplicateSource + ';return duplicateCurrentLine;')(duplicate, class {})();
+  assert.equal(duplicate.value, 'foo\nfoo\nbar');
+
+  const indented = fakeEditor('a\nb', 0, 3);
+  const indentSource = app.slice(app.indexOf('function indentSelection'), app.indexOf('function smartEnter'));
+  new Function('editor', 'Event', indentSource + ';return indentSelection;')(indented, class {})();
+  assert.equal(indented.value, '  a\n  b');
+});
+
+check('Busca percorre resultados e limpa seleção quando não encontra', () => {
+  const editor = fakeEditor('alpha beta alpha', 0, 0);
+  const elements = { '#findInput': { value: 'alpha' }, '#findCount': { textContent: '' } };
+  const source = app.slice(app.indexOf('function findMatches'), app.indexOf("$('#findBtn')"));
+  const context = { editor, $: (selector) => elements[selector] };
+  vm.createContext(context);
+  vm.runInContext(source + '\nglobalThis.__find = findMatches;\nglobalThis.__select = selectMatch;', context);
+  assert.deepEqual(Array.from(context.__find()), [0, 11]);
+  context.__select(1, false, true);
+  assert.equal(editor.selectionStart, 0);
+  assert.equal(editor.selectionEnd, 5);
+  elements['#findInput'].value = 'not-found';
+  context.__select(1, false, true);
+  assert.equal(editor.selectionStart, editor.selectionEnd);
+});
+
+check('Diagnóstico Python identifica linha e orientação de correção', () => {
+  const source = app.slice(app.indexOf('function parsePythonDiagnostic'), app.indexOf("$('#previewFrame').addEventListener('load'"));
+  let diagnostic;
+  const context = { addDiagnostic: (item) => { diagnostic = item; } };
+  vm.createContext(context);
+  vm.runInContext(source + '\nglobalThis.__parse = parsePythonDiagnostic;', context);
+  context.__parse({ name: 'PythonError', message: "Traceback:\n  File '<exec>', line 4\nSyntaxError: invalid syntax" }, 'main.py');
+  assert.equal(diagnostic.file, 'main.py');
+  assert.equal(diagnostic.line, 4);
+  assert.ok(diagnostic.message.includes('SyntaxError'));
+});
+
 check('Arquivos TypeScript, JSON e Markdown não são enviados ao executor errado', () => {
   assert.ok(app.includes("canPreview=isPython||isHtml||isCss||isJs"));
   assert.ok(app.includes('Execução não disponível'));
