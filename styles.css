@@ -34,7 +34,7 @@ body:before{
  background-size:42px 42px;
  mask-image:linear-gradient(to bottom,black,transparent 82%);
 }
-#matrixRain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.58}
+#matrixRain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.82;mix-blend-mode:screen}
 .app-shell{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit}
 button{color:inherit}
@@ -82,7 +82,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 .sidebar{
  min-width:0;display:flex;flex-direction:column;padding:19px 13px 13px;
- background:rgba(7,14,10,.91);border-right:1px solid var(--line);
+ background:rgba(7,14,10,.78);border-right:1px solid var(--line);
  backdrop-filter:blur(12px);
 }
 .side-heading{display:flex;align-items:center;justify-content:space-between;padding:0 8px 13px;color:#779080;font:10px var(--mono);letter-spacing:1.7px}
@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Editor surface */
 .main-panel{
  min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden;
- background:rgba(5,11,8,.78);
+ background:rgba(5,11,8,.58);
 }
 .tabbar{
  height:46px;flex:0 0 46px;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;
@@ -161,7 +161,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Editor canvas and fallback */
 .editor-area{
  position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);
- flex:1;min-height:0;overflow:hidden;background:rgba(5,12,8,.94);
+ flex:1;min-height:0;overflow:hidden;background:rgba(5,12,8,.68);
 }
 .line-numbers{
  grid-column:1;padding:18px 13px 20px 0;overflow:hidden;text-align:right;user-select:none;
@@ -189,7 +189,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .codemirror-mount .cm-content{padding:18px 24px 40px 10px;caret-color:var(--green)}
 .codemirror-mount .cm-cursor,.codemirror-mount .cm-dropCursor{border-left-color:var(--green);border-left-width:2px}
 .codemirror-mount .cm-selectionBackground,.codemirror-mount.cm-focused .cm-selectionBackground{background:#527d3c88!important}
-.codemirror-mount .cm-gutters{background:rgba(7,15,10,.92);border:0;border-right:1px solid #172b1d;color:#4f6a57}
+.codemirror-mount .cm-gutters{background:rgba(7,15,10,.82);border:0;border-right:1px solid #172b1d;color:#4f6a57}
 .codemirror-mount .cm-activeLineGutter{background:#132319;color:var(--green)}
 .codemirror-mount .cm-activeLine{background:#b6ff4508}
 .codemirror-mount .cm-tooltip{background:#0c1710;border:1px solid #355b3b;color:var(--text);border-radius:7px;box-shadow:0 12px 30px #000b}
