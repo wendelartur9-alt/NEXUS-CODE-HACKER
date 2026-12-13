@@ -207,8 +207,8 @@ function runPreview(){
  const doc=html.replace('</head>','<style>'+css.replace(/<\\/style/gi,'')+'</style></head>').replace('</body>','<script>'+js.replace(/<\\/script/gi,'')+'<\\/script></body>');
  $('#previewFrame').srcdoc=doc;
 }
-$('#runBtn').onclick=()=>{showPanel('preview');};
-$('#refreshPreview').onclick=runPreview;
+$('#runBtn').onclick=()=>{showPanel('preview');if(ext(state.active)==='py')runPython();};
+$('#refreshPreview').onclick=()=>{if(ext(state.active)==='py')runPython();else runPreview();};
 $('#runPythonBtn').onclick=runPython;
 $('#newFileBtn').onclick=()=>{$('#newFileName').value='';$('#newFileDialog').showModal();$('#newFileName').focus();};
 $('#newFileForm').onsubmit=e=>{e.preventDefault();const name=$('#newFileName').value.trim();if(!name||state.files[name])return;state.files[name]='';state.open.push(name);state.active=name;$('#newFileDialog').close();loadEditor();persist();};
