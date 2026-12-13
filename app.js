@@ -227,19 +227,37 @@ function duplicateCurrentLine(){
  editor.dispatchEvent(new Event('input'));
 }
 function toggleLineComment(){
- const kind=ext(state.active),prefix=kind==='py'?'# ':['js','ts','css'].includes(kind)?'// ':null;
- if(!prefix){return;}
+ const kind=ext(state.active);
+ const linePrefix=kind==='py'?'# ':['js','ts'].includes(kind)?'// ':null;
+ const blockPair=kind==='css'?['/* ',' */']:['html','md'].includes(kind)?['<!-- ',' -->']:null;
+ if(!linePrefix&&!blockPair)return;
  const start=editor.selectionStart,end=editor.selectionEnd,value=editor.value;
  const first=value.lastIndexOf('\n',start-1)+1;
  const lastBreak=value.indexOf('\n',end);
  const last=lastBreak===-1?value.length:lastBreak;
- const block=value.slice(first,last),lines=block.split('\n');
+ const lines=value.slice(first,last).split('\n');
  const nonEmpty=lines.filter(line=>line.trim());
- const remove=nonEmpty.length>0&&nonEmpty.every(line=>line.trimStart().startsWith(prefix.trim()));
- const updated=lines.map(line=>remove?line.replace(new RegExp('^(\\s*)'+(prefix.trim()==='#'?'#':'//')+' ?'),'$1'):line.trim()?line.replace(/^(\s*)/,'$1'+prefix):line).join('\n');
+ if(!nonEmpty.length)return;
+ let updated;
+ if(linePrefix){
+  const marker=linePrefix.trim();
+  const remove=nonEmpty.every(line=>line.trimStart().startsWith(marker));
+  updated=lines.map(line=>remove?line.replace(new RegExp('^(\\s*)'+(marker==='#'?'#':'//')+' ?'),'$1'):line.trim()?line.replace(/^(\\s*)/,'$1'+linePrefix):line).join('\n');
+ }else{
+  const [open,close]=blockPair;
+  const openMark=open.trimEnd(),closeMark=close.trimStart();
+  const remove=nonEmpty.every(line=>line.trimStart().startsWith(openMark)&&line.trimEnd().endsWith(closeMark));
+  updated=lines.map(line=>{
+   if(!line.trim())return line;
+   const indent=(line.match(/^\\s*/)||[''])[0],body=line.slice(indent.length);
+   return remove?indent+body.slice(open.length,body.length-close.length):indent+open+body+close;
+  }).join('\n');
+ }
  editor.setRangeText(updated,first,last,'select');
  editor.dispatchEvent(new Event('input'));
 }
+
+const completionSets=}
 
 const completionSets={
  js:['console','document','window','Array','Object','Math','JSON','Promise','fetch','setTimeout','addEventListener','querySelector','getElementById','map','filter','reduce','forEach','length','innerHTML','textContent','function','const','let','return','if','else','for','while','class','async','await','try','catch'],
@@ -399,10 +417,15 @@ async function runPython(){
  }finally{button.disabled=false;}
 }
 function runPreview(){
- const isPython=ext(state.active)==='py';
- $('#pythonRunner').hidden=!isPython;$('#previewFrame').hidden=isPython;
- $('#previewFrame').title=isPython?'Pré-visualização HTML':'Pré-visualização do projeto';
+ const kind=ext(state.active),isPython=kind==='py',canPreview=['html','css','js'].includes(kind);
+ $('#pythonRunner').hidden=!isPython;$('#previewFrame').hidden=isPython||!canPreview;
+ $('#previewFrame').title=isPython?'Executor Python':'Pré-visualização do projeto';
  if(isPython){$('#pythonFileLabel').textContent=state.active;return;}
+ if(!canPreview){
+  clearDiagnostics('Esta linguagem pode ser editada, mas não executada nesta versão.');
+  addDiagnostic({type:'Execução não disponível',file:state.active,message:'O NEXUS executa Python e projetos HTML, CSS e JavaScript. Este arquivo pode ser editado, mas não executado diretamente.',solution:'Abra um arquivo HTML, CSS ou JavaScript para testar a pré-visualização. Para Python, selecione main.py. TypeScript, JSON e Markdown permanecem disponíveis para edição.'});
+  return;
+ }
  clearDiagnostics('Analisando a pré-visualização…');
  let html=state.files['index.html']||'<h2>Crie um index.html para visualizar.</h2>';
  const css=state.files['style.css']||'',js=state.files['script.js']||'';
@@ -424,6 +447,8 @@ $('#runBtn').onclick=()=>{showPanel('preview');if(ext(state.active)==='py')runPy
 $('#refreshPreview').onclick=()=>{if(ext(state.active)==='py')runPython();else runPreview();};
 $('#runPythonBtn').onclick=runPython;
 $('#newFileBtn').onclick=()=>{$('#newFileName').value='';$('#newFileDialog').showModal();$('#newFileName').focus();};
+$('#closeNewFileDialog').onclick=()=>$('#newFileDialog').close();
+$('#cancelNewFileBtn').onclick=()=>$('#newFileDialog').close();
 $('#newFileForm').onsubmit=e=>{e.preventDefault();const name=$('#newFileName').value.trim();if(!/^[A-Za-z0-9_.-]+$/.test(name)||name==='.'||name==='..'){alert('Use um nome simples, sem espaços ou pastas.');return;}if(state.files[name]){alert('Já existe um arquivo com esse nome.');return;}state.files[name]='';state.open.push(name);state.active=name;$('#newFileDialog').close();loadEditor();persist();};
 $('#formatBtn').onclick=()=>{
  if(ext(state.active)!=='json'){alert('A formatação automática segura está disponível atualmente para arquivos JSON. Nos outros arquivos, o NEXUS preserva seu código sem aplicar alterações arriscadas.');return;}
