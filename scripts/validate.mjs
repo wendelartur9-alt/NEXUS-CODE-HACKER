@@ -66,6 +66,7 @@ check('Executor Python usa captura de saída do Pyodide', () => {
   assert.ok(app.includes('runtime.runPythonAsync(code)'), 'Execução assíncrona Python ausente');
   assert.ok(app.includes('runtime.setStdout({batched:capture})'), 'Captura de stdout ausente');
   assert.ok(app.includes('runtime.setStderr({batched:capture})'), 'Captura de stderr ausente');
+  assert.ok(app.includes('captured.join(' + "'\\n'" + ')'), 'Saída Python não separa linhas');
   assert.ok(app.includes('pyodidePromise=null'), 'Falha de carregamento não permite nova tentativa');
 });
 
