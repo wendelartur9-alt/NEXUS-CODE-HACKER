@@ -448,7 +448,7 @@ async function runPython(){
     .catch(error=>{pyodidePromise=null;throw error;});
   }
   const runtime=await pyodidePromise;
-  if(typeof runtime.runPythonAsync!=='function'||typeof runtime.setStdout!=='function')
+  if(typeof runtime.runPythonAsync!=='function'||typeof runtime.setStdout!=='function'||typeof runtime.setStderr!=='function')
    throw new Error('O ambiente Python foi carregado, mas não oferece os recursos de execução esperados. Atualize a página e tente novamente.');
   const capture=text=>{captured.push(String(text));};
   runtime.setStdout({batched:capture});
