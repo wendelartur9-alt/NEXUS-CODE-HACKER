@@ -30,48 +30,68 @@ function initMatrixRain(){
  const canvas=$('#matrixRain');if(!canvas)return;
  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const glyphs=['01','10','0x','{ }','</>','//','=>','[]','&&',';','_','fn','<>','101'];
- let width=0,height=0,fragments=[],raf=0,last=0;
+ const glyphs='01アイウエオカキクケコサシスセソABCDEF<>/{}[];:=+-*'.split('');
+ let width=0,height=0,streams=[],raf=0,last=0;
+ const randomGlyph=()=>glyphs[Math.floor(Math.random()*glyphs.length)];
+ function makeStream(x=random()*width){
+  return {
+   x,y:-Math.random()*height,speed:.7+Math.random()*1.9,
+   alpha:.12+Math.random()*.2,size:10+Math.random()*5,
+   length:5+Math.floor(Math.random()*10),
+   chars:Array.from({length:14},randomGlyph),
+   changeAt:0
+  };
+ }
  function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,1.5);
   width=window.innerWidth;height=window.innerHeight;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.width=width+'px';canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(180,Math.max(58,Math.floor(width/(window.innerWidth<700?6:8))));
-  fragments=Array.from({length:count},()=>({
-   x:Math.random()*width,y:Math.random()*height,
-   speed:.45+Math.random()*1.8,drift:(Math.random()-.5)*.48,
-   alpha:.16+Math.random()*.42,size:9+Math.random()*7,
-   text:glyphs[Math.floor(Math.random()*glyphs.length)],
-   tail:1+Math.floor(Math.random()*4)
-  }));
+  const spacing=window.innerWidth<700?26:32;
+  const count=Math.min(92,Math.max(24,Math.ceil(width/spacing)));
+  streams=Array.from({length:count},(_,i)=>makeStream((i+.5)*width/count));
+  streams.forEach(stream=>{stream.y=Math.random()*height;});
   draw();
  }
  function draw(){
   ctx.clearRect(0,0,width,height);
-  fragments.forEach(f=>{
-   ctx.save();ctx.font=f.size+'px Consolas,monospace';ctx.textBaseline='top';
-   ctx.shadowColor='#83ff4d';ctx.shadowBlur=7;
-   for(let i=f.tail;i>0;i--){
-    ctx.globalAlpha=f.alpha*.12;ctx.fillStyle='#67ff8a';
-    ctx.fillText(f.text,f.x-f.drift*i*5,f.y-i*f.size*.9);
+  for(const stream of streams){
+   ctx.font=stream.size+'px Consolas,monospace';
+   ctx.textBaseline='top';
+   for(let i=0;i<stream.length;i++){
+    const y=stream.y-i*stream.size*1.12;
+    if(y<-stream.size||y>height+stream.size)continue;
+    const fade=1-i/stream.length;
+    ctx.globalAlpha=stream.alpha*fade*(i===0?1:.72);
+    ctx.fillStyle=i===0?'#d9ffb0':(i<3?'#a9ff63':'#52d879');
+    if(i===0){ctx.shadowColor='#a8ff54';ctx.shadowBlur=12;}
+    else{ctx.shadowBlur=0;}
+    ctx.fillText(stream.chars[i],stream.x,y);
    }
-   ctx.globalAlpha=f.alpha;ctx.fillStyle='#b6ff65';ctx.fillText(f.text,f.x,f.y);ctx.restore();
-  });
+  }
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
  }
  function tick(now){
   if(document.hidden){raf=0;return;}
-  if(now-last>38){
-   const delta=Math.min((now-last)/16.67,2);last=now;
-   fragments.forEach(f=>{
-    f.y+=f.speed*delta;f.x+=f.drift*delta;
-    if(f.y>height+36||f.x<-60||f.x>width+60){
-     f.y=-Math.random()*height*.35;f.x=Math.random()*width;
-     f.text=glyphs[Math.floor(Math.random()*glyphs.length)];
-     f.speed=.45+Math.random()*1.8;f.alpha=.16+Math.random()*.42;
+  if(now-last>32){
+   const delta=Math.min((now-last)/16.67,2.5);last=now;
+   for(const stream of streams){
+    stream.y+=stream.speed*delta;
+    if(now>=stream.changeAt){
+     const index=Math.floor(Math.random()*stream.length);
+     stream.chars[index]=randomGlyph();
+     stream.changeAt=now+90+Math.random()*260;
     }
-   });
+    if(stream.y-stream.length*stream.size*1.12>height){
+     stream.y=-Math.random()*height*.35;
+     stream.speed=.7+Math.random()*1.9;
+     stream.alpha=.12+Math.random()*.2;
+     stream.length=5+Math.floor(Math.random()*10);
+     stream.size=10+Math.random()*5;
+     stream.chars=Array.from({length:14},randomGlyph);
+    }
+   }
    draw();
   }
   raf=requestAnimationFrame(tick);
@@ -332,6 +352,13 @@ editor.addEventListener('keydown',e=>{
 });
 editor.addEventListener('keyup',()=>{const before=editor.value.slice(0,editor.selectionStart).split('\n');$('#cursorInfo').textContent='Ln '+before.length+', Col '+(before.at(-1).length+1);});
 function showPanel(panel){state.panel=panel;$('#editorPanel').hidden=panel!=='editor';$('#previewPanel').hidden=panel!=='preview';$('#terminalPanel').hidden=panel!=='terminal';document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='preview')runPreview();persist();}
+const workspace=$('.workspace'),expandEditorBtn=$('#editorExpandBtn');
+expandEditorBtn?.addEventListener('click',()=>{
+ const expanded=workspace.classList.toggle('editor-expanded');
+ expandEditorBtn.textContent=expanded?'⤢ Restaurar':'⛶ Expandir';
+ expandEditorBtn.setAttribute('aria-pressed',String(expanded));
+ expandEditorBtn.title=expanded?'Restaurar layout':'Expandir área do editor';
+});
 document.querySelectorAll('.tool-link').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
 let pyodidePromise=null;
 let diagnostics=[];
@@ -405,23 +432,40 @@ window.addEventListener('message',event=>{
 });
 async function runPython(){
  const output=$('#pythonOutput'),button=$('#runPythonBtn'),file=state.active,code=state.files[file]||'';
- clearDiagnostics('Executando Python…');output.textContent='Iniciando ambiente Python no navegador...';button.disabled=true;
+ if(button.disabled)return;
+ clearDiagnostics('Executando Python…');
+ output.textContent='Preparando o ambiente Python…';
+ button.disabled=true;
+ button.textContent='Carregando…';
+ const captured=[];
  try{
   if(!pyodidePromise){
    pyodidePromise=import('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs')
-    .then(module=>module.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'}))
+    .then(module=>{
+     if(typeof module.loadPyodide!=='function')throw new Error('A biblioteca Pyodide carregou sem disponibilizar loadPyodide.');
+     return module.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'});
+    })
     .catch(error=>{pyodidePromise=null;throw error;});
   }
   const runtime=await pyodidePromise;
-  runtime.runPython('import sys, io\n_nexus_output = io.StringIO()\nsys.stdout = _nexus_output\nsys.stderr = _nexus_output');
+  if(typeof runtime.runPythonAsync!=='function'||typeof runtime.setStdout!=='function')
+   throw new Error('O ambiente Python foi carregado, mas não oferece os recursos de execução esperados. Atualize a página e tente novamente.');
+  const capture=text=>{captured.push(String(text));};
+  runtime.setStdout({batched:capture});
+  runtime.setStderr({batched:capture});
+  output.textContent='Executando '+file+'…';
   await runtime.runPythonAsync(code);
-  const result=runtime.runPython('_nexus_output.getvalue()');
-  output.textContent=result||'Programa finalizado sem imprimir resultados.';
+  const result=captured.join('');
+  output.textContent=result.trimEnd()||'Programa finalizado sem imprimir resultados.';
   clearDiagnostics('Execução concluída sem erros detectados.');
  }catch(error){
-  output.textContent='Erro ao executar Python:\n'+(error?.message||String(error));
+  const partial=captured.join('');
+  output.textContent=(partial?partial+'\n':'')+'Erro ao executar Python:\n'+(error?.message||String(error));
   parsePythonDiagnostic(error,file);
- }finally{button.disabled=false;}
+ }finally{
+  button.disabled=false;
+  button.textContent='▶ Executar Python';
+ }
 }
 function runPreview(){
  const kind=ext(state.active),isPython=kind==='py',isHtml=['html','htm'].includes(kind),isCss=kind==='css',isJs=kind==='js';
