@@ -37,14 +37,13 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Preparar versão estável e ambiente de teste
         run: |
-          mkdir -p _site/preview
-          cp -a . _site/
-          cp -a preview-source/. _site/preview/
-          rm -rf _site/preview-source _site/_site
+          mkdir -p "$RUNNER_TEMP/site/preview"
+          tar --exclude=.git --exclude=preview-source --exclude=_site -cf - . | tar -xf - -C "$RUNNER_TEMP/site"
+          cp -a preview-source/. "$RUNNER_TEMP/site/preview/"
       - name: Publicar artefato do Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: ${{ runner.temp }}/site
       - name: Publicar site
         id: deploy
         uses: actions/deploy-pages@v4
