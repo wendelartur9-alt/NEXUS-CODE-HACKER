@@ -71,8 +71,10 @@ check('Executor Python usa captura de saída do Pyodide', () => {
 });
 
 check('Fragmentos digitais usam fluxos de caracteres e respeitam movimento reduzido', () => {
-  assert.ok(app.includes("const glyphs='01アイウエオ"), 'Conjunto de caracteres dos fragmentos ausente');
-  assert.ok(app.includes('chars:Array.from({length:14},randomGlyph)'), 'Fluxos de caracteres ausentes');
+  assert.ok(app.includes("const palette=['#20ffe0'"), 'Paleta ciano dos fragmentos ausente');
+  assert.ok(app.includes('ctx.createLinearGradient'), 'Rastros luminosos ausentes');
+  assert.ok(app.includes('ctx.shadowBlur=15'), 'Brilho dos fragmentos ausente');
+  assert.ok(app.includes('requestAnimationFrame(tick)'), 'Animação contínua ausente');
   assert.ok(app.includes("prefers-reduced-motion: reduce"), 'Preferência de movimento reduzido não consultada');
   assert.ok(app.includes('document.hidden?stop():start()'), 'Pausa ao ocultar a página ausente');
 });
