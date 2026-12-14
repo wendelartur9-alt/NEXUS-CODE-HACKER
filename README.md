@@ -1,6 +1,6 @@
 # NEXUS CODE HACKER
 
-**Versão 1.0.0 — primeira versão finalizada.**
+**Versão estável 1.0.0 — primeira versão finalizada.**
 
 
 Ambiente de desenvolvimento no navegador com interface futurista, tema escuro e detalhes verde-neon.
@@ -34,7 +34,7 @@ Para executar a mesma verificação localmente, use `node scripts/validate.mjs` 
 
 ## Estado do projeto
 
-A versão 1.0.0 está finalizada. A validação automatizada é executada antes das publicações, e a revisão funcional final foi conferida pelo usuário no navegador. Melhorias futuras devem ser tratadas como novas versões, sem alterar esta versão estável sem necessidade.
+A versão 1.0.0 permanece preservada como versão estável. As melhorias de editor, Python e animação estão em desenvolvimento na branch `feature/nexus-1.1.0-editor-python-matrix` e ainda precisam de validação funcional antes de serem publicadas. A validação automatizada é executada antes das publicações, e a revisão funcional final foi conferida pelo usuário no navegador. Melhorias futuras devem ser tratadas como novas versões, sem alterar esta versão estável sem necessidade.
 
 ## Privacidade
 Os arquivos do projeto são guardados no armazenamento local do navegador. CodeMirror e Pyodide são carregados de CDNs externos, e as fontes visuais podem vir do Google Fonts; o NEXUS não envia automaticamente os arquivos do projeto para esses serviços.
