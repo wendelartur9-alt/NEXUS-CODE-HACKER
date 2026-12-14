@@ -35,8 +35,8 @@ function initMatrixRain(){
  const rand=(min,max)=>min+Math.random()*(max-min);
  function makeStream(x=rand(0,width)){
   const length=rand(65,210);
-  return {x,y:rand(-height,height),length,speed:rand(.65,2.1),width:rand(.7,2.1),
-   alpha:rand(.18,.62),color:palette[Math.floor(Math.random()*palette.length)],
+  return {x,y:rand(-height,height),length,speed:rand(.85,2.6),width:rand(.7,2.1),
+   alpha:rand(.34,.78),color:palette[Math.floor(Math.random()*palette.length)],
    pulse:rand(0,Math.PI*2),branch:Math.random()>.55,branchAt:rand(.25,.8),branchDir:Math.random()>.5?1:-1,branchLength:rand(5,16),
    dots:Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92))};
  }
@@ -46,8 +46,8 @@ function initMatrixRain(){
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.width=width+'px';canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const spacing=window.innerWidth<700?35:48;
-  const count=Math.min(64,Math.max(18,Math.ceil(width/spacing)));
+  const spacing=window.innerWidth<700?30:42;
+  const count=Math.min(88,Math.max(26,Math.ceil(width/spacing)*1.35));
   streams=Array.from({length:count},(_,i)=>makeStream((i+.5)*width/count+rand(-10,10)));
   streams.forEach(s=>s.y=rand(-height,height));
   draw(0);
@@ -86,8 +86,8 @@ function initMatrixRain(){
   for(const s of streams){
    s.y+=s.speed*delta;
    if(s.y-s.length>height+20){
-    s.y=-rand(30,height*.45);s.length=rand(65,210);s.speed=rand(.65,2.1);
-    s.alpha=rand(.18,.62);s.color=palette[Math.floor(Math.random()*palette.length)];
+    s.y=-rand(30,height*.45);s.length=rand(65,210);s.speed=rand(.85,2.6);
+    s.alpha=rand(.34,.78);s.color=palette[Math.floor(Math.random()*palette.length)];
     s.branch=Math.random()>.55;s.branchDir=Math.random()>.5?1:-1;s.branchLength=rand(5,16);s.branchAt=rand(.25,.8);s.dots=Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92));
    }
   }
