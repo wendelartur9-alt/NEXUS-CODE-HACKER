@@ -1,4 +1,4 @@
-name: Publicar NEXUS CODE HACKER no GitHub Pages
+name: Publicar NEXUS CODE HACKER e ambiente de teste
 
 on:
   push:
@@ -21,16 +21,30 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar arquivos do repositório
+      - name: Baixar versão estável
         uses: actions/checkout@v4
-      - name: Validar códigos, linguagens e recursos
+      - name: Validar versão estável
+        run: node scripts/validate.mjs
+      - name: Baixar versão 1.1.0 para teste
+        uses: actions/checkout@v4
+        with:
+          ref: feature/nexus-1.1.0-editor-python-matrix
+          path: preview-source
+      - name: Validar versão 1.1.0
+        working-directory: preview-source
         run: node scripts/validate.mjs
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Preparar site
+      - name: Preparar versão estável e ambiente de teste
+        run: |
+          mkdir -p _site/preview
+          cp -a . _site/
+          cp -a preview-source/. _site/preview/
+          rm -rf _site/preview-source _site/_site
+      - name: Publicar artefato do Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Publicar site
         id: deploy
         uses: actions/deploy-pages@v4
