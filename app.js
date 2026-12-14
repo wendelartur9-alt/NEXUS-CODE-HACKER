@@ -37,7 +37,7 @@ function initMatrixRain(){
   const length=rand(65,210);
   return {x,y:rand(-height,height),length,speed:rand(.65,2.1),width:rand(.7,2.1),
    alpha:rand(.18,.62),color:palette[Math.floor(Math.random()*palette.length)],
-   pulse:rand(0,Math.PI*2),branch:Math.random()>.55,branchAt:rand(.25,.8),
+   pulse:rand(0,Math.PI*2),branch:Math.random()>.55,branchAt:rand(.25,.8),branchDir:Math.random()>.5?1:-1,branchLength:rand(5,16),
    dots:Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92))};
  }
  function resize(){
@@ -72,7 +72,7 @@ function initMatrixRain(){
     ctx.beginPath();ctx.arc(s.x,y,1.2,0,Math.PI*2);ctx.fill();
    }
    if(s.branch){
-    const by=tail+s.length*s.branchAt,dir=Math.random()>.5?1:-1,branch=rand(5,16);
+    const by=tail+s.length*s.branchAt,dir=s.branchDir,branch=s.branchLength;
     ctx.globalAlpha=s.alpha*.55;ctx.lineWidth=.8;ctx.strokeStyle=s.color;
     ctx.beginPath();ctx.moveTo(s.x,by);ctx.lineTo(s.x+dir*branch,by);ctx.lineTo(s.x+dir*branch,by+12);ctx.stroke();
     ctx.beginPath();ctx.arc(s.x+dir*branch,by+12,1,0,Math.PI*2);ctx.fill();
@@ -88,7 +88,7 @@ function initMatrixRain(){
    if(s.y-s.length>height+20){
     s.y=-rand(30,height*.45);s.length=rand(65,210);s.speed=rand(.65,2.1);
     s.alpha=rand(.18,.62);s.color=palette[Math.floor(Math.random()*palette.length)];
-    s.branch=Math.random()>.55;s.dots=Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92));
+    s.branch=Math.random()>.55;s.branchDir=Math.random()>.5?1:-1;s.branchLength=rand(5,16);s.branchAt=rand(.25,.8);s.dots=Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92));
    }
   }
   draw(now);raf=requestAnimationFrame(tick);
