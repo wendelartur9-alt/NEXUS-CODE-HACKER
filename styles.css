@@ -460,3 +460,59 @@ body:before{opacity:.055;background-image:linear-gradient(rgba(73,208,230,.12) 1
  .language-quickbar{gap:5px;padding:5px 9px}
  .language-quickbar button{padding:6px 9px}
 }
+
+
+/* NEXUS 1.1.0 — editor-first layout and visible digital fragments */
+#matrixRain{opacity:.72;mix-blend-mode:screen}
+.app-shell{isolation:isolate}
+.main-panel{position:relative}
+.editor-area{
+ flex:1 1 auto!important;
+ min-height:420px!important;
+ border-top:1px solid rgba(53,207,255,.12);
+ background:linear-gradient(135deg,rgba(7,20,32,.82),rgba(4,12,22,.74))!important;
+ box-shadow:inset 0 0 55px rgba(29,177,205,.045);
+}
+.editor-area:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at 82% 12%,rgba(28,191,213,.055),transparent 48%);
+}
+.editor-area .line-numbers{z-index:1}
+.editor-area .highlight-layer{z-index:2}
+.editor-area textarea{z-index:2}
+.editor-area .codemirror-mount{z-index:3}
+.workspace{grid-template-columns:196px minmax(0,1fr)}
+.sidebar{padding:16px 10px 12px}
+.editor-toolbar{min-height:44px}
+.language-quickbar{min-height:36px}
+.tabbar{height:39px;flex-basis:39px}
+.editor-area textarea,.highlight-layer,.codemirror-mount .cm-editor{font-size:17px;line-height:1.95}
+.editor-area textarea,.highlight-layer{padding-top:28px;padding-bottom:64px}
+.codemirror-mount .cm-content{padding-top:28px;padding-bottom:64px}
+.editor-area{grid-template-columns:70px minmax(0,1fr)}
+.editor-area textarea{left:70px;width:calc(100% - 70px)}
+.highlight-layer{left:70px}
+.line-numbers{font-size:15px;padding-top:28px}
+.codemirror-mount .cm-gutters{min-width:70px}
+.codemirror-mount .cm-lineNumbers .cm-gutterElement{padding-left:10px;padding-right:18px}
+.workspace.editor-expanded .editor-area{min-height:0!important}
+@media(min-width:1200px){
+ .workspace{grid-template-columns:205px minmax(0,1fr)}
+ .editor-area textarea,.highlight-layer,.codemirror-mount .cm-editor{font-size:18px}
+}
+@media(max-width:900px){
+ .workspace{grid-template-columns:160px minmax(0,1fr)}
+ .editor-area textarea,.highlight-layer,.codemirror-mount .cm-editor{font-size:15px}
+}
+@media(max-width:640px){
+ #matrixRain{opacity:.48}
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ .editor-area{min-height:64vh!important;grid-template-columns:46px minmax(0,1fr)}
+ .editor-area textarea{left:46px;width:calc(100% - 46px);padding:19px 14px 48px 12px;font-size:14px;line-height:1.85}
+ .highlight-layer{left:46px;padding:19px 14px 48px 12px;font-size:14px;line-height:1.85}
+ .line-numbers{padding:19px 10px 48px 0;font-size:12px}
+ .codemirror-mount .cm-editor{font-size:14px;line-height:1.85}
+ .codemirror-mount .cm-content{padding:19px 14px 48px 12px}
+ .codemirror-mount .cm-gutters{min-width:46px}
+ .workspace.editor-expanded .editor-area{min-height:calc(100vh - 190px)!important}
+}
