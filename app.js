@@ -455,11 +455,11 @@ async function runPython(){
   runtime.setStderr({batched:capture});
   output.textContent='Executando '+file+'…';
   await runtime.runPythonAsync(code);
-  const result=captured.join('');
+  const result=captured.join('\n');
   output.textContent=result.trimEnd()||'Programa finalizado sem imprimir resultados.';
   clearDiagnostics('Execução concluída sem erros detectados.');
  }catch(error){
-  const partial=captured.join('');
+  const partial=captured.join('\n');
   output.textContent=(partial?partial+'\n':'')+'Erro ao executar Python:\n'+(error?.message||String(error));
   parsePythonDiagnostic(error,file);
  }finally{
