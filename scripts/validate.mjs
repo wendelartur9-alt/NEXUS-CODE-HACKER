@@ -74,6 +74,8 @@ check('Fragmentos digitais usam fluxos de caracteres e respeitam movimento reduz
   assert.ok(app.includes("const palette=['#20ffe0'"), 'Paleta ciano dos fragmentos ausente');
   assert.ok(app.includes('ctx.createLinearGradient'), 'Rastros luminosos ausentes');
   assert.ok(app.includes('ctx.shadowBlur=15'), 'Brilho dos fragmentos ausente');
+  assert.ok(app.includes('alpha:rand(.34,.78)'), 'Intensidade visual dos fragmentos não foi reforçada');
+  assert.ok(css.includes('#matrixRain{opacity:.72'), 'Visibilidade do canvas de fragmentos não foi reforçada');
   assert.ok(app.includes('requestAnimationFrame(tick)'), 'Animação contínua ausente');
   assert.ok(app.includes("prefers-reduced-motion: reduce"), 'Preferência de movimento reduzido não consultada');
   assert.ok(app.includes('document.hidden?stop():start()'), 'Pausa ao ocultar a página ausente');
