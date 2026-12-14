@@ -30,17 +30,15 @@ function initMatrixRain(){
  const canvas=$('#matrixRain');if(!canvas)return;
  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const glyphs='01アイウエオカキクケコサシスセソABCDEF<>/{}[];:=+-*'.split('');
+ const palette=['#20ffe0','#35e9ff','#13c9bd','#7affee','#8cfaff'];
  let width=0,height=0,streams=[],raf=0,last=0;
- const randomGlyph=()=>glyphs[Math.floor(Math.random()*glyphs.length)];
- function makeStream(x=random()*width){
-  return {
-   x,y:-Math.random()*height,speed:.7+Math.random()*1.9,
-   alpha:.12+Math.random()*.2,size:10+Math.random()*5,
-   length:5+Math.floor(Math.random()*10),
-   chars:Array.from({length:14},randomGlyph),
-   changeAt:0
-  };
+ const rand=(min,max)=>min+Math.random()*(max-min);
+ function makeStream(x=rand(0,width)){
+  const length=rand(65,210);
+  return {x,y:rand(-height,height),length,speed:rand(.65,2.1),width:rand(.7,2.1),
+   alpha:rand(.18,.62),color:palette[Math.floor(Math.random()*palette.length)],
+   pulse:rand(0,Math.PI*2),branch:Math.random()>.55,branchAt:rand(.25,.8),
+   dots:Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92))};
  }
  function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,1.5);
@@ -48,57 +46,56 @@ function initMatrixRain(){
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.width=width+'px';canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const spacing=window.innerWidth<700?26:32;
-  const count=Math.min(92,Math.max(24,Math.ceil(width/spacing)));
-  streams=Array.from({length:count},(_,i)=>makeStream((i+.5)*width/count));
-  streams.forEach(stream=>{stream.y=Math.random()*height;});
-  draw();
+  const spacing=window.innerWidth<700?35:48;
+  const count=Math.min(64,Math.max(18,Math.ceil(width/spacing)));
+  streams=Array.from({length:count},(_,i)=>makeStream((i+.5)*width/count+rand(-10,10)));
+  streams.forEach(s=>s.y=rand(-height,height));
+  draw(0);
  }
- function draw(){
+ function draw(now){
   ctx.clearRect(0,0,width,height);
-  for(const stream of streams){
-   ctx.font=stream.size+'px Consolas,monospace';
-   ctx.textBaseline='top';
-   for(let i=0;i<stream.length;i++){
-    const y=stream.y-i*stream.size*1.12;
-    if(y<-stream.size||y>height+stream.size)continue;
-    const fade=1-i/stream.length;
-    ctx.globalAlpha=stream.alpha*fade*(i===0?1:.72);
-    ctx.fillStyle=i===0?'#d9ffb0':(i<3?'#a9ff63':'#52d879');
-    if(i===0){ctx.shadowColor='#a8ff54';ctx.shadowBlur=12;}
-    else{ctx.shadowBlur=0;}
-    ctx.fillText(stream.chars[i],stream.x,y);
+  for(const s of streams){
+   const head=s.y,tail=head-s.length;
+   ctx.save();ctx.globalAlpha=s.alpha;ctx.lineCap='round';
+   const gradient=ctx.createLinearGradient(s.x,tail,s.x,head);
+   gradient.addColorStop(0,'rgba(32,255,224,0)');
+   gradient.addColorStop(.58,s.color+'22');
+   gradient.addColorStop(1,s.color+'bb');
+   ctx.strokeStyle=gradient;ctx.lineWidth=s.width;ctx.shadowColor=s.color;ctx.shadowBlur=8;
+   ctx.beginPath();ctx.moveTo(s.x,tail);ctx.lineTo(s.x,head);ctx.stroke();
+   ctx.shadowBlur=15;ctx.fillStyle='#d9ffff';
+   ctx.beginPath();ctx.arc(s.x,head,1.6,0,Math.PI*2);ctx.fill();
+   ctx.shadowBlur=7;ctx.fillStyle=s.color;
+   for(const p of s.dots){
+    const y=tail+s.length*p;
+    ctx.globalAlpha=s.alpha*(.24+.42*Math.sin(now*.002+s.pulse+p*8));
+    ctx.beginPath();ctx.arc(s.x,y,1.2,0,Math.PI*2);ctx.fill();
    }
+   if(s.branch){
+    const by=tail+s.length*s.branchAt,dir=Math.random()>.5?1:-1,branch=rand(5,16);
+    ctx.globalAlpha=s.alpha*.55;ctx.lineWidth=.8;ctx.strokeStyle=s.color;
+    ctx.beginPath();ctx.moveTo(s.x,by);ctx.lineTo(s.x+dir*branch,by);ctx.lineTo(s.x+dir*branch,by+12);ctx.stroke();
+    ctx.beginPath();ctx.arc(s.x+dir*branch,by+12,1,0,Math.PI*2);ctx.fill();
+   }
+   ctx.restore();
   }
-  ctx.globalAlpha=1;ctx.shadowBlur=0;
  }
  function tick(now){
   if(document.hidden){raf=0;return;}
-  if(now-last>32){
-   const delta=Math.min((now-last)/16.67,2.5);last=now;
-   for(const stream of streams){
-    stream.y+=stream.speed*delta;
-    if(now>=stream.changeAt){
-     const index=Math.floor(Math.random()*stream.length);
-     stream.chars[index]=randomGlyph();
-     stream.changeAt=now+90+Math.random()*260;
-    }
-    if(stream.y-stream.length*stream.size*1.12>height){
-     stream.y=-Math.random()*height*.35;
-     stream.speed=.7+Math.random()*1.9;
-     stream.alpha=.12+Math.random()*.2;
-     stream.length=5+Math.floor(Math.random()*10);
-     stream.size=10+Math.random()*5;
-     stream.chars=Array.from({length:14},randomGlyph);
-    }
+  const delta=Math.min((now-last)/16.67,2.5);last=now;
+  for(const s of streams){
+   s.y+=s.speed*delta;
+   if(s.y-s.length>height+20){
+    s.y=-rand(30,height*.45);s.length=rand(65,210);s.speed=rand(.65,2.1);
+    s.alpha=rand(.18,.62);s.color=palette[Math.floor(Math.random()*palette.length)];
+    s.branch=Math.random()>.55;s.dots=Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92));
    }
-   draw();
   }
-  raf=requestAnimationFrame(tick);
+  draw(now);raf=requestAnimationFrame(tick);
  }
  function start(){if(!reduced&&!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick);}}
  function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
- resize();if(!reduced)start();
+ resize();start();
  window.addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
 }
