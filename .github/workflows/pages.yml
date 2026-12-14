@@ -1,4 +1,5 @@
 name: Publicar NEXUS CODE HACKER e ambiente de teste
+run-name: Atualizar ambiente de teste da versão 1.1.0
 
 on:
   push:
