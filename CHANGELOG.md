@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## Em desenvolvimento — 1.1.0
+
+Melhorias em preparação, ainda não publicadas:
+
+- Aumentar a legibilidade do código e adicionar modo expandido para o editor.
+- Reforçar a execução Python com validação do carregador Pyodide e captura dedicada de stdout/stderr.
+- Redesenhar os fragmentos digitais como fluxos de caracteres com rastros, brilho e velocidades variadas.
+- Atualizar o cache PWA e ampliar a validação automatizada.
+
+
 ## 1.0.0 — 13 de dezembro de 2026
 
 Primeira versão finalizada do NEXUS CODE HACKER.

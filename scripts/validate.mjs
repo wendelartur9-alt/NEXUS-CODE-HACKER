@@ -46,12 +46,43 @@ check('Seletores de ID do app existem no HTML', () => {
 
 check('Controles principais possuem ligação no app', () => {
   const ids = ['installBtn', 'exportBtn', 'runBtn', 'newFileBtn', 'findBtn', 'formatBtn',
-    'downloadBtn', 'findPrev', 'findNext', 'findClose', 'refreshPreview', 'runPythonBtn',
+    'downloadBtn', 'editorExpandBtn', 'findPrev', 'findNext', 'findClose', 'refreshPreview', 'runPythonBtn',
     'closeNewFileDialog', 'cancelNewFileBtn', 'terminalForm', 'newFileForm'];
   for (const id of ids) {
     assert.ok(html.includes('id="' + id + '"'), 'Controle ausente no HTML: ' + id);
     assert.ok(app.includes(id), 'Controle sem referência no app.js: ' + id);
   }
+});
+
+check('Editor expandido e tipografia ampliada', () => {
+  assert.ok(html.includes('id="editorExpandBtn"'), 'Botão de expansão ausente');
+  assert.ok(app.includes("classList.toggle('editor-expanded')"), 'Alternância do modo expandido ausente');
+  assert.ok(css.includes('.workspace.editor-expanded'), 'Estilos do modo expandido ausentes');
+  assert.ok(css.includes('font:14px/1.85 var(--mono)'), 'Tipografia desktop ampliada ausente');
+});
+
+check('Executor Python usa captura de saída do Pyodide', () => {
+  assert.ok(app.includes('module.loadPyodide'), 'Carregador Pyodide não validado');
+  assert.ok(app.includes('runtime.runPythonAsync(code)'), 'Execução assíncrona Python ausente');
+  assert.ok(app.includes('runtime.setStdout({batched:capture})'), 'Captura de stdout ausente');
+  assert.ok(app.includes('runtime.setStderr({batched:capture})'), 'Captura de stderr ausente');
+  assert.ok(app.includes('captured.join(' + "'\\n'" + ')'), 'Saída Python não separa linhas');
+  assert.ok(app.includes('pyodidePromise=null'), 'Falha de carregamento não permite nova tentativa');
+});
+
+check('Fragmentos digitais usam fluxos de caracteres e respeitam movimento reduzido', () => {
+  assert.ok(app.includes("const palette=['#20ffe0'"), 'Paleta ciano dos fragmentos ausente');
+  assert.ok(app.includes('ctx.createLinearGradient'), 'Rastros luminosos ausentes');
+  assert.ok(app.includes('ctx.shadowBlur=15'), 'Brilho dos fragmentos ausente');
+  assert.ok(app.includes('alpha:rand(.34,.78)'), 'Intensidade visual dos fragmentos não foi reforçada');
+  assert.ok(css.includes('#matrixRain{opacity:.72'), 'Visibilidade do canvas de fragmentos não foi reforçada');
+  assert.ok(app.includes('requestAnimationFrame(tick)'), 'Animação contínua ausente');
+  assert.ok(app.includes("prefers-reduced-motion: reduce"), 'Preferência de movimento reduzido não consultada');
+  assert.ok(app.includes('document.hidden?stop():start()'), 'Pausa ao ocultar a página ausente');
+});
+
+check('Cache PWA atualizado para a versão 1.1.0', () => {
+  assert.ok(sw.includes("nexus-shell-v8"), 'Versão do cache PWA não foi atualizada');
 });
 
 check('Linguagens da barra rápida estão presentes', () => {

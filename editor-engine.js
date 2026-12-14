@@ -33,21 +33,21 @@ export async function createCodeEditor(fallback,mount){
   const [html,css,js,python,json,markdown]=modules.langs;
   const languageSlot=new Compartment();
   const neon=HighlightStyle.define([
-    {tag:[tags.keyword,tags.controlKeyword,tags.moduleKeyword],color:'#39B8FF'},
-    {tag:[tags.variableName,tags.definition(tags.variableName),tags.function(tags.variableName),tags.propertyName],color:'#B6FF45'},
-    {tag:[tags.string,tags.number],color:'#D5E3D9'},
-    {tag:[tags.operator,tags.arithmeticOperator,tags.compareOperator,tags.logicOperator],color:'#B58AFF'}
+    {tag:[tags.keyword,tags.controlKeyword,tags.moduleKeyword],color:'#4bd5ff'},
+    {tag:[tags.variableName,tags.definition(tags.variableName),tags.function(tags.variableName),tags.propertyName],color:'#75f4e9'},
+    {tag:[tags.string,tags.number],color:'#e0f1fb'},
+    {tag:[tags.operator,tags.arithmeticOperator,tags.compareOperator,tags.logicOperator],color:'#b4a0ff'}
   ]);
   const theme=EditorView.theme({
-    '&':{height:'100%',backgroundColor:'transparent',color:'#D5E3D9'},
-    '.cm-content':{caretColor:'#B6FF45'},
-    '.cm-cursor,.cm-dropCursor':{borderLeftColor:'#B6FF45'},
-    '&.cm-focused .cm-selectionBackground,.cm-selectionBackground':{backgroundColor:'#49672e88'},
-    '.cm-gutters':{backgroundColor:'#090d0b',color:'#526158',border:'none'},
-    '.cm-activeLineGutter':{color:'#B6FF45',backgroundColor:'#142018'},
+    '&':{height:'100%',backgroundColor:'transparent',color:'#d4fff8'},
+    '.cm-content':{caretColor:'#7affee'},
+    '.cm-cursor,.cm-dropCursor':{borderLeftColor:'#7affee'},
+    '&.cm-focused .cm-selectionBackground,.cm-selectionBackground':{backgroundColor:'#16889a66'},
+    '.cm-gutters':{backgroundColor:'#081522',color:'#54778a',border:'none'},
+    '.cm-activeLineGutter':{color:'#75f4e9',backgroundColor:'#102d3d'},
     '.cm-activeLine':{backgroundColor:'#ffffff06'},
-    '.cm-tooltip':{backgroundColor:'#0c1410',border:'1px solid #35513a'},
-    '.cm-tooltip-autocomplete ul li[aria-selected]':{backgroundColor:'#1a2b1d',color:'#B6FF45'}
+    '.cm-tooltip':{backgroundColor:'#0b1a29',border:'1px solid #287386'},
+    '.cm-tooltip-autocomplete ul li[aria-selected]':{backgroundColor:'#12353a',color:'#7affee'}
   },{dark:true});
   function languageFor(name){
     const ext=(name.split('.').pop()||'').toLowerCase();

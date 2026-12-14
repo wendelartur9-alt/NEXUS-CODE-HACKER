@@ -30,55 +30,72 @@ function initMatrixRain(){
  const canvas=$('#matrixRain');if(!canvas)return;
  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const glyphs=['01','10','0x','{ }','</>','//','=>','[]','&&',';','_','fn','<>','101'];
- let width=0,height=0,fragments=[],raf=0,last=0;
+ const palette=['#20ffe0','#35e9ff','#13c9bd','#7affee','#8cfaff'];
+ let width=0,height=0,streams=[],raf=0,last=0;
+ const rand=(min,max)=>min+Math.random()*(max-min);
+ function makeStream(x=rand(0,width)){
+  const length=rand(65,210);
+  return {x,y:rand(-height,height),length,speed:rand(.85,2.6),width:rand(.7,2.1),
+   alpha:rand(.34,.78),color:palette[Math.floor(Math.random()*palette.length)],
+   pulse:rand(0,Math.PI*2),branch:Math.random()>.55,branchAt:rand(.25,.8),branchDir:Math.random()>.5?1:-1,branchLength:rand(5,16),
+   dots:Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92))};
+ }
  function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,1.5);
   width=window.innerWidth;height=window.innerHeight;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.width=width+'px';canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(180,Math.max(58,Math.floor(width/(window.innerWidth<700?6:8))));
-  fragments=Array.from({length:count},()=>({
-   x:Math.random()*width,y:Math.random()*height,
-   speed:.45+Math.random()*1.8,drift:(Math.random()-.5)*.48,
-   alpha:.16+Math.random()*.42,size:9+Math.random()*7,
-   text:glyphs[Math.floor(Math.random()*glyphs.length)],
-   tail:1+Math.floor(Math.random()*4)
-  }));
-  draw();
+  const spacing=window.innerWidth<700?30:42;
+  const count=Math.min(88,Math.max(26,Math.ceil(width/spacing)*1.35));
+  streams=Array.from({length:count},(_,i)=>makeStream((i+.5)*width/count+rand(-10,10)));
+  streams.forEach(s=>s.y=rand(-height,height));
+  draw(0);
  }
- function draw(){
+ function draw(now){
   ctx.clearRect(0,0,width,height);
-  fragments.forEach(f=>{
-   ctx.save();ctx.font=f.size+'px Consolas,monospace';ctx.textBaseline='top';
-   ctx.shadowColor='#83ff4d';ctx.shadowBlur=7;
-   for(let i=f.tail;i>0;i--){
-    ctx.globalAlpha=f.alpha*.12;ctx.fillStyle='#67ff8a';
-    ctx.fillText(f.text,f.x-f.drift*i*5,f.y-i*f.size*.9);
+  for(const s of streams){
+   const head=s.y,tail=head-s.length;
+   ctx.save();ctx.globalAlpha=s.alpha;ctx.lineCap='round';
+   const gradient=ctx.createLinearGradient(s.x,tail,s.x,head);
+   gradient.addColorStop(0,'rgba(32,255,224,0)');
+   gradient.addColorStop(.58,s.color+'22');
+   gradient.addColorStop(1,s.color+'bb');
+   ctx.strokeStyle=gradient;ctx.lineWidth=s.width;ctx.shadowColor=s.color;ctx.shadowBlur=8;
+   ctx.beginPath();ctx.moveTo(s.x,tail);ctx.lineTo(s.x,head);ctx.stroke();
+   ctx.shadowBlur=15;ctx.fillStyle='#d9ffff';
+   ctx.beginPath();ctx.arc(s.x,head,1.6,0,Math.PI*2);ctx.fill();
+   ctx.shadowBlur=7;ctx.fillStyle=s.color;
+   for(const p of s.dots){
+    const y=tail+s.length*p;
+    ctx.globalAlpha=s.alpha*(.24+.42*Math.sin(now*.002+s.pulse+p*8));
+    ctx.beginPath();ctx.arc(s.x,y,1.2,0,Math.PI*2);ctx.fill();
    }
-   ctx.globalAlpha=f.alpha;ctx.fillStyle='#b6ff65';ctx.fillText(f.text,f.x,f.y);ctx.restore();
-  });
+   if(s.branch){
+    const by=tail+s.length*s.branchAt,dir=s.branchDir,branch=s.branchLength;
+    ctx.globalAlpha=s.alpha*.55;ctx.lineWidth=.8;ctx.strokeStyle=s.color;
+    ctx.beginPath();ctx.moveTo(s.x,by);ctx.lineTo(s.x+dir*branch,by);ctx.lineTo(s.x+dir*branch,by+12);ctx.stroke();
+    ctx.beginPath();ctx.arc(s.x+dir*branch,by+12,1,0,Math.PI*2);ctx.fill();
+   }
+   ctx.restore();
+  }
  }
  function tick(now){
   if(document.hidden){raf=0;return;}
-  if(now-last>38){
-   const delta=Math.min((now-last)/16.67,2);last=now;
-   fragments.forEach(f=>{
-    f.y+=f.speed*delta;f.x+=f.drift*delta;
-    if(f.y>height+36||f.x<-60||f.x>width+60){
-     f.y=-Math.random()*height*.35;f.x=Math.random()*width;
-     f.text=glyphs[Math.floor(Math.random()*glyphs.length)];
-     f.speed=.45+Math.random()*1.8;f.alpha=.16+Math.random()*.42;
-    }
-   });
-   draw();
+  const delta=Math.min((now-last)/16.67,2.5);last=now;
+  for(const s of streams){
+   s.y+=s.speed*delta;
+   if(s.y-s.length>height+20){
+    s.y=-rand(30,height*.45);s.length=rand(65,210);s.speed=rand(.85,2.6);
+    s.alpha=rand(.34,.78);s.color=palette[Math.floor(Math.random()*palette.length)];
+    s.branch=Math.random()>.55;s.branchDir=Math.random()>.5?1:-1;s.branchLength=rand(5,16);s.branchAt=rand(.25,.8);s.dots=Array.from({length:Math.floor(rand(2,6))},()=>rand(.12,.92));
+   }
   }
-  raf=requestAnimationFrame(tick);
+  draw(now);raf=requestAnimationFrame(tick);
  }
  function start(){if(!reduced&&!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick);}}
  function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
- resize();if(!reduced)start();
+ resize();start();
  window.addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
 }
@@ -332,6 +349,13 @@ editor.addEventListener('keydown',e=>{
 });
 editor.addEventListener('keyup',()=>{const before=editor.value.slice(0,editor.selectionStart).split('\n');$('#cursorInfo').textContent='Ln '+before.length+', Col '+(before.at(-1).length+1);});
 function showPanel(panel){state.panel=panel;$('#editorPanel').hidden=panel!=='editor';$('#previewPanel').hidden=panel!=='preview';$('#terminalPanel').hidden=panel!=='terminal';document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));if(panel==='preview')runPreview();persist();}
+const workspace=$('.workspace'),expandEditorBtn=$('#editorExpandBtn');
+expandEditorBtn?.addEventListener('click',()=>{
+ const expanded=workspace.classList.toggle('editor-expanded');
+ expandEditorBtn.textContent=expanded?'⤢ Restaurar':'⛶ Expandir';
+ expandEditorBtn.setAttribute('aria-pressed',String(expanded));
+ expandEditorBtn.title=expanded?'Restaurar layout':'Expandir área do editor';
+});
 document.querySelectorAll('.tool-link').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
 let pyodidePromise=null;
 let diagnostics=[];
@@ -405,23 +429,40 @@ window.addEventListener('message',event=>{
 });
 async function runPython(){
  const output=$('#pythonOutput'),button=$('#runPythonBtn'),file=state.active,code=state.files[file]||'';
- clearDiagnostics('Executando Python…');output.textContent='Iniciando ambiente Python no navegador...';button.disabled=true;
+ if(button.disabled)return;
+ clearDiagnostics('Executando Python…');
+ output.textContent='Preparando o ambiente Python…';
+ button.disabled=true;
+ button.textContent='Carregando…';
+ const captured=[];
  try{
   if(!pyodidePromise){
    pyodidePromise=import('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs')
-    .then(module=>module.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'}))
+    .then(module=>{
+     if(typeof module.loadPyodide!=='function')throw new Error('A biblioteca Pyodide carregou sem disponibilizar loadPyodide.');
+     return module.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'});
+    })
     .catch(error=>{pyodidePromise=null;throw error;});
   }
   const runtime=await pyodidePromise;
-  runtime.runPython('import sys, io\n_nexus_output = io.StringIO()\nsys.stdout = _nexus_output\nsys.stderr = _nexus_output');
+  if(typeof runtime.runPythonAsync!=='function'||typeof runtime.setStdout!=='function'||typeof runtime.setStderr!=='function')
+   throw new Error('O ambiente Python foi carregado, mas não oferece os recursos de execução esperados. Atualize a página e tente novamente.');
+  const capture=text=>{captured.push(String(text));};
+  runtime.setStdout({batched:capture});
+  runtime.setStderr({batched:capture});
+  output.textContent='Executando '+file+'…';
   await runtime.runPythonAsync(code);
-  const result=runtime.runPython('_nexus_output.getvalue()');
-  output.textContent=result||'Programa finalizado sem imprimir resultados.';
+  const result=captured.join('\n');
+  output.textContent=result.trimEnd()||'Programa finalizado sem imprimir resultados.';
   clearDiagnostics('Execução concluída sem erros detectados.');
  }catch(error){
-  output.textContent='Erro ao executar Python:\n'+(error?.message||String(error));
+  const partial=captured.join('\n');
+  output.textContent=(partial?partial+'\n':'')+'Erro ao executar Python:\n'+(error?.message||String(error));
   parsePythonDiagnostic(error,file);
- }finally{button.disabled=false;}
+ }finally{
+  button.disabled=false;
+  button.textContent='▶ Executar Python';
+ }
 }
 function runPreview(){
  const kind=ext(state.active),isPython=kind==='py',isHtml=['html','htm'].includes(kind),isCss=kind==='css',isJs=kind==='js';
